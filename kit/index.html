@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Get your kit · Moto Tools</title>
+<meta name="description" content="The Moto Tools starter kit: the GPS box, its case and a year of the app.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Moto Tools starter kit">
+<meta property="og:description" content="The GPS box, its case and a year of the app.">
+<meta property="og:image" content="https://mototoolsmx.com/img/share-wordmark.png">
+<link rel="icon" href="../img/icon-wordmark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Kam, Nov 30: the QR on a kit opens this page; the family pays by card here (Stripe's own page takes the card),
+     and the payment turns their year on. Same look as /start and /app. */
+  :root { --orange: #F26B1D; --ink: #F5F3EE; --muted: #A9ADB3; --bg: #17191C; --panel: #212429; --line: #30343A; --good: #3EE08F; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.5 Barlow, system-ui, -apple-system, sans-serif; }
+  a { color: var(--orange); }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 56px max(16px, env(safe-area-inset-left, 0px)); }
+  header { text-align: center; padding: 32px 0 10px; }
+  header img { width: 100%; max-width: 230px; height: auto; }
+  h1 { font: italic 800 40px/1 'Barlow Condensed', 'Arial Narrow', sans-serif; text-transform: uppercase; text-align: center; margin: 18px 0 6px; }
+  .lead { text-align: center; color: var(--muted); margin: 0 0 20px; }
+  .picks { display: grid; gap: 12px; margin: 0; padding: 0; border: 0; }
+  .pick { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: start; background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 14px 16px; cursor: pointer; }
+  .pick input { position: absolute; opacity: 0; pointer-events: none; }
+  .pick:has(input:checked) { border-color: var(--orange); background: #2a2520; }
+  .pick:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .pick b { font: 800 22px/1.1 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+  .pick .price { font: 800 26px/1 'Barlow Condensed', sans-serif; color: var(--orange); }
+  .pick small { grid-column: 1 / -1; color: var(--muted); font-size: 15px; }
+  label.field { display: grid; gap: 6px; margin: 20px 0 0; font-weight: 600; }
+  label.field small { color: var(--muted); font-weight: 400; }
+  input[type=email] { width: 100%; font: inherit; color: var(--ink); background: #101113; border: 1px solid var(--line); border-radius: 10px; padding: 14px; min-height: 52px; }
+  .btn { display: block; width: 100%; text-align: center; text-decoration: none; background: var(--orange); color: #17191C; font: 800 22px 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .04em; padding: 16px 28px; border: 0; border-radius: 12px; min-height: 58px; margin: 18px 0 0; cursor: pointer; }
+  .btn[disabled] { opacity: .55; cursor: default; }
+  .said { min-height: 24px; margin: 12px 0 0; text-align: center; color: #ffb48a; }
+  .fine { color: var(--muted); font-size: 14px; text-align: center; margin: 16px 0 0; }
+  .done { background: var(--panel); border: 2px solid var(--good); border-radius: 14px; padding: 18px 16px; text-align: center; }
+  .done b { display: block; font: 800 28px/1.1 'Barlow Condensed', sans-serif; text-transform: uppercase; color: var(--good); margin: 0 0 6px; }
+  ol { list-style: none; counter-reset: s; padding: 0; margin: 18px 0 0; display: grid; gap: 12px; }
+  li { counter-increment: s; display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: start; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; color: var(--muted); }
+  li::before { content: counter(s); width: 36px; height: 36px; border-radius: 50%; background: rgba(242,107,29,.16); color: var(--orange); display: grid; place-items: center; font: 800 20px 'Barlow Condensed', sans-serif; }
+  li b { color: var(--ink); font-weight: 600; display: block; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><a href="../"><img src="../img/wordmark.png" alt="Moto Tools"></a></header>
+
+  <section id="shop">
+    <h1>Get your kit</h1>
+    <p class="lead">Pick one, pay by card, and your year starts today.</p>
+    <form id="form" novalidate>
+      <fieldset class="picks" id="picks">
+        <label class="pick" data-product="kit"><input type="radio" name="product" value="kit" checked><b>Starter kit</b><span class="price">$249</span><small>The GPS box, its case and one year of the app for one rider.</small></label>
+        <label class="pick" data-product="case"><input type="radio" name="product" value="case"><b>Case + 1 year</b><span class="price">$99</span><small>You already have a Dragy box. The case and one year of the app for one rider.</small></label>
+        <label class="pick" data-product="second"><input type="radio" name="product" value="second"><b>Second rider</b><span class="price">$40</span><small>One year of the app for another rider in your family.</small></label>
+      </fieldset>
+      <label class="field">Your email
+        <small>Use the email you sign in to the app with. That is how the payment finds your family.</small>
+        <input type="email" id="email" name="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required>
+      </label>
+      <button class="btn" id="pay" type="submit">Pay by card</button>
+      <p class="said" id="said" role="status" aria-live="polite"></p>
+    </form>
+    <p class="fine">Prices are before sales tax. You pay on Stripe's secure page; Moto Tools never sees your card number.</p>
+    <p class="fine">Questions? <a href="mailto:hello@mototoolsmx.com">hello@mototoolsmx.com</a></p>
+  </section>
+
+  <section id="closed" hidden>
+    <h1>Get your kit</h1>
+    <p class="lead">Card payments open soon. To get a kit now, email <a href="mailto:hello@mototoolsmx.com">hello@mototoolsmx.com</a> or find us at the trailer.</p>
+  </section>
+
+  <section id="thanks" hidden>
+    <h1>You're in</h1>
+    <div class="done"><b>Paid. Thank you.</b><span id="thanksWords">Your year starts today. Stripe emails you the receipt.</span></div>
+    <ol>
+      <li><div><b>Get the app.</b><a href="../app/">Get Moto Tools</a> on your phone.</div></li>
+      <li><div><b>Sign in with the same email you just paid with.</b>We email you a 6-digit code. No password.</div></li>
+      <li><div><b>Add your rider.</b>Name, number and bike. Your page is ready right away.</div></li>
+    </ol>
+    <p class="fine">Already signed in with a different email? Email <a href="mailto:hello@mototoolsmx.com">hello@mototoolsmx.com</a> and we'll match it up.</p>
+  </section>
+</div>
+<script>
+(() => {
+  // The app server makes the payment page (Stripe Checkout). On this Mac, for testing only: ?api=http://localhost:PORT.
+  const local = new URLSearchParams(location.search).get('api') || '';
+  const API = /^http:\/\/(localhost|127\.0\.0\.1):\d{2,5}$/.test(local) ? local : 'https://app.mototoolsmx.com';
+  const $ = id => document.getElementById(id), query = new URLSearchParams(location.search);
+  const NAMES = { kit: 'starter kit', case: 'case and year', second: 'second rider' };
+  if (query.has('paid')) {
+    $('shop').hidden = true; $('thanks').hidden = false;
+    if (query.get('paid') === 'second') $('thanksWords').textContent = 'Your second rider\'s year starts today. Stripe emails you the receipt.';
+    return;
+  }
+  const said = words => { $('said').textContent = words; };
+  if (query.has('back') && NAMES[query.get('back')]) { const pick = document.querySelector('input[value="' + query.get('back') + '"]'); if (pick) pick.checked = true; said('No charge was made. Pick up where you left off.'); }
+  // Only what can be bought is shown; if card payments are off, say so instead of a button that fails.
+  fetch(API + '/api/kit/checkout').then(answer => answer.ok ? answer.json() : null).then(sale => {
+    if (!sale) return;
+    if (!sale.on || !sale.products.length) { $('shop').hidden = true; $('closed').hidden = false; return; }
+    for (const pick of document.querySelectorAll('.pick')) pick.hidden = !sale.products.includes(pick.dataset.product);
+    const chosen = document.querySelector('input[name=product]:checked');
+    if (chosen && chosen.closest('.pick').hidden) { const first = document.querySelector('.pick:not([hidden]) input'); if (first) first.checked = true; }
+  }).catch(() => {});
+  $('form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const email = $('email').value.trim(), product = (document.querySelector('input[name=product]:checked') || {}).value;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { said('Add your email first.'); $('email').focus(); return; }
+    $('pay').disabled = true; said('Opening the payment page...');
+    let answer = null, body = null;
+    try { answer = await fetch(API + '/api/kit/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ product, email }) }); body = await answer.json(); } catch {}
+    if (answer && answer.ok && body && /^https:\/\/[a-z0-9.-]*stripe\.com\//.test(body.url || '')) { location.href = body.url; return; }
+    $('pay').disabled = false;
+    said((body && body.error) || 'That didn\'t go through. Check the connection and try again.');
+  });
+  // Back from Stripe with the page kept in memory: the button works again.
+  addEventListener('pageshow', () => { $('pay').disabled = false; });
+})();
+</script>
+</body>
+</html>
