@@ -120,7 +120,6 @@
   .pit header { padding-top: 16px; }
   .pit header img { max-width: 150px; }
   .pit h1 { margin-top: 12px; }
-  .pit.no-phone #phoneWrap { display: none !important; }
   .pit .steps, .pit #whoBox, .pit #phonePick, .pit #email2Wrap, .pit #shipBox, .pit #ridingBox, .pit .hint-p,
   .pit .rider .bikes, .pit .rider .add-bike, .pit .rider .cls, .pit .rider .colors { display: none !important; }
   .pit .rider .names { grid-template-columns: 1fr; }
@@ -134,8 +133,8 @@
   <header>
     <a href="../"><img src="../img/wordmark.png" alt="Moto Tools"></a>
     <h1 id="title">Set up your rider</h1>
-    <p class="sub" id="sub">About 4 minutes. Tell us who's riding and we'll build their page, then text you the links to get started. The app is free during testing.</p>
-    <ol class="steps" id="steps"><li><b>1</b>You fill this out</li><li><b>2</b>We build the page</li><li><b>3</b>We text your links</li></ol>
+    <p class="sub" id="sub">About 4 minutes. Tell us who's riding and we'll build their page, then email you how to get started. The app is free during testing.</p>
+    <ol class="steps" id="steps"><li><b>1</b>You fill this out</li><li><b>2</b>We build the page</li><li><b>3</b>We email you</li></ol>
   </header>
 
   <form id="setup" novalidate>
@@ -152,7 +151,6 @@
       <legend>You</legend>
       <button type="button" class="text-btn self-switch" id="selfSwitch" hidden>I'm the rider, 18 or older</button>
       <label><span>Your name <span class="req">Required</span></span><input type="text" name="parent" autocomplete="name" maxlength="60" required></label>
-      <label id="phoneWrap"><span>Cell phone <span class="req">Required</span></span><small id="phoneHint">We text your links here.</small><input type="tel" name="phone" autocomplete="tel" inputmode="tel" maxlength="30" required><span class="err" hidden></span></label>
       <label><span>Email <span class="req">Required</span></span><small>This is how you sign in. We email a code, so there's no password.</small><input type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" required><span class="err" hidden></span></label>
       <div class="label" id="phonePick">Your phone
         <div class="picks" role="radiogroup" aria-label="Your phone">
@@ -209,7 +207,7 @@
     <p class="sub" id="sentLine"></p>
     <ol>
       <li><b>We build the page.</b> Usually the same day.</li>
-      <li><b>We text you two links:</b> one to get the app, one that connects you to <span id="sentWho">your rider</span>.</li>
+      <li><b>We email you</b> how to get the app and see <span id="sentWho">your rider's page</span>.</li>
       <li><b>You sign in with your email.</b> No password.</li>
     </ol>
     <a class="btn" href="../" style="width:auto">Back to Moto Tools</a>
@@ -295,12 +293,8 @@
   var BUYING = 'Buying one this weekend';
   var pitEvent = (new URLSearchParams(location.search).get('event') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
   // In the pit the page is made on the spot and nothing gets texted (Kam's pit try, Nov 19), so say what really happens.
-  // Kam, Nov 21: no cell in the pit. Turned on once the server takes a pit sign-up with no phone (Server and admin 8ae9261).
-  var PIT_NO_PHONE = true;
   if (pitEvent) {
     document.body.classList.add('pit');
-    if (PIT_NO_PHONE) document.body.classList.add('no-phone');
-    else document.getElementById('phoneHint').textContent = 'In case we need to reach you.';
     // Four boxes in the pit: your name, email, rider's first name, race number. A parent signs up their kid unless they say they're the rider.
     form.querySelector('input[name=who][value=guardian]').checked = true;
     document.getElementById('selfSwitch').hidden = false;
@@ -440,7 +434,7 @@
   var WORDS = {
     title: ['Set up your rider', 'Set up your page'],
     sub: pitEvent ? ['', '']
-      : ["About 4 minutes. Tell us who's riding and we'll build their page, then text you the links to get started. The app is free during testing.", "About 4 minutes. Tell us about you and your bike and we'll build your page, then text you the links to get started. The app is free during testing."],
+      : ["About 4 minutes. Tell us who's riding and we'll build their page, then email you how to get started. The app is free during testing.", "About 4 minutes. Tell us about you and your bike and we'll build your page, then email you how to get started. The app is free during testing."],
     email2Label: ["Another parent's email", 'Another email'],
     email2Hint: ['Optional. They can sign in too.', 'Optional. Someone else who can sign in too.'],
     ridersLegend: ['Your rider', 'You and your bike'],
@@ -472,8 +466,7 @@
     form.querySelector('input[name=who][value=' + (isMe() ? 'guardian' : 'self') + ']').checked = true; reword();
   });
   if (pitEvent) reword();
-  // Phone and email are checked as soon as you leave the box, not only at Send (UI review, Nov 21).
-  function okPhone(text) { return text.replace(/\D/g, '').length >= 7; }
+  // The email is checked as soon as you leave the box, not only at Send (UI review, Nov 21).
   function okEmail(text) { return /^\S+@\S+\.\S{2,}$/.test(text); }
   function watch(input, ok, words) {
     var err = input.parentNode.querySelector('.err');
@@ -481,7 +474,6 @@
     input.addEventListener('blur', function () { var text = input.value.trim(); show(!!text && !ok(text)); });
     input.addEventListener('input', function () { if (!err.hidden && ok(input.value.trim())) show(false); });
   }
-  watch(form.elements.phone, okPhone, 'That number looks short. We need a cell we can text.');
   watch(form.elements.email, okEmail, 'Check the email. It should look like name@example.com.');
   watch(form.elements.email2, okEmail, 'Check this email, or leave it blank.');
   form.elements.parent.addEventListener('input', nameMe);
@@ -510,7 +502,7 @@
       riders.push({ first: first, last: field(card, 'last').value.trim(), number: field(card, 'number').value.trim(),
         bike: (bikes[0] || '').slice(0, 40), cls: field(card, 'cls').value.trim(), main: color(card, 'main'), accent: color(card, 'accent'), plateName: bigName(card) });
     }
-    var data = { parent: value('parent'), phone: value('phone'), email: value('email'), email2: value('email2'), phoneKind: value('phoneKind'),
+    var data = { parent: value('parent'), email: value('email'), email2: value('email2'), phoneKind: value('phoneKind'),
       riders: riders, box: value('box'), track: value('track'), note: value('note'), social: value('social'), ship: { street: value('street'), city: value('city'), state: value('state'), zip: value('zip') }, guardian: value('who') === 'guardian', self: value('who') === 'self', website: value('website') };
     // The address is optional: all four parts or none (the server's rule too).
     if (pitEvent) data.phoneKind = 'Both or not sure';
@@ -535,8 +527,6 @@
   function check(data) {
     if (!data.guardian && !data.self) return say("Tell us who's riding: your kid, or you.", form.querySelector('input[name=who]'));
     if (!data.parent) return say('Add your name.', form.elements.parent);
-    // In the pit there's no cell box (Kam, Nov 21: email is all we need there).
-    if (!(pitEvent && PIT_NO_PHONE) && !okPhone(data.phone)) return say('Add a cell number we can text.', form.elements.phone);
     if (!okEmail(data.email)) return say('Check your email address.', form.elements.email);
     if (data.email2 && !okEmail(data.email2)) return say('Check the second email, or leave it blank.', form.elements.email2);
     if (data.ship) {
