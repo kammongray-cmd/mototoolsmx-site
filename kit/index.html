@@ -54,7 +54,7 @@
 <div class="wrap">
   <header><a href="../"><img src="../img/wordmark.png" alt="Moto Tools"></a></header>
 
-  <section id="shop">
+  <section id="shop" hidden>
     <h1>Get your kit</h1>
     <p class="lead">Pick one, pay by card, and your year starts today.</p>
     <form id="form" novalidate>
@@ -75,9 +75,9 @@
     <p class="fine">Questions? <a href="mailto:hello@mototoolsmx.com">hello@mototoolsmx.com</a> · <a href="../support/">Support</a> · <a href="../privacy/">Privacy</a></p>
   </section>
 
-  <section id="closed" hidden>
+  <section id="closed">
     <h1>Get your kit</h1>
-    <p class="lead">Card payments open soon. To get a kit now, email <a href="mailto:hello@mototoolsmx.com">hello@mototoolsmx.com</a> or find us at the trailer.</p>
+    <p class="lead">Kits go on sale December 11. Questions? Email <a href="mailto:hello@mototoolsmx.com">hello@mototoolsmx.com</a>.</p>
   </section>
 
   <section id="thanks" hidden>
@@ -99,10 +99,14 @@
   const $ = id => document.getElementById(id), query = new URLSearchParams(location.search);
   const NAMES = { kit: 'starter kit', case: 'case and year', second: 'second rider' };
   if (query.has('paid')) {
-    $('shop').hidden = true; $('thanks').hidden = false;
+    $('shop').hidden = true; $('closed').hidden = true; $('thanks').hidden = false;
     if (query.get('paid') === 'second') $('thanksWords').textContent = 'Your second rider\'s year starts today. Stripe emails you the receipt.';
     return;
   }
+  // Cards are off until December 11 (Kam, Dec 3). To open the shop again: OPEN = true.
+  const OPEN = false;
+  if (!OPEN) return;
+  $('shop').hidden = false; $('closed').hidden = true;
   const said = words => { $('said').textContent = words; };
   if (query.has('back') && NAMES[query.get('back')]) { const pick = document.querySelector('input[value="' + query.get('back') + '"]'); if (pick) pick.checked = true; said('No charge was made. Pick up where you left off.'); }
   // Only what can be bought is shown; if card payments are off, say so instead of a button that fails.
