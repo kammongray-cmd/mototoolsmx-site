@@ -3,11 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Get your kit · Moto Tools</title>
-<meta name="description" content="The Moto Tools starter kit: the GPS box, its case and the app for one rider.">
+<title>Moto Tools</title>
 <meta name="robots" content="noindex">
-<meta property="og:title" content="Moto Tools starter kit">
-<meta property="og:description" content="The GPS box, its case and the app for one rider.">
+<meta property="og:title" content="Moto Tools">
 <meta property="og:image" content="https://mototoolsmx.com/img/share-wordmark.png">
 <link rel="icon" href="../img/icon-wordmark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -70,14 +68,14 @@
       <p class="said" id="said" role="status" aria-live="polite"></p>
     </form>
     <p class="fine">Prices are before sales tax. You pay on Stripe's secure page; Moto Tools never sees your card number.</p>
-    <p class="fine"><b>Not for you?</b> Tell us within 30 days. Keep the hardware and we'll refund $99 on a kit or $79 on a case. Unopened kits and cases can be returned within 30 days for a full refund.</p>
+    <p class="fine"><b>Not for you?</b> Tell us within 30 days. Keep the hardware and we'll refund $99. Unopened kits and cases can be returned within 30 days for a full refund.</p>
     <p class="fine">Dragy handles hardware defects. Crashes and lost boxes on the track are not covered.</p>
     <p class="fine">Questions? <a href="mailto:hello@mototoolsmx.com">hello@mototoolsmx.com</a> · <a href="../support/">Support</a> · <a href="../privacy/">Privacy</a></p>
   </section>
 
   <section id="closed">
-    <h1>Get your kit</h1>
-    <p class="lead">Kits go on sale December 11. Questions? Email <a href="mailto:hello@mototoolsmx.com">hello@mototoolsmx.com</a>.</p>
+    <h1>Questions?</h1>
+    <p class="lead">Email <a href="mailto:hello@mototoolsmx.com">hello@mototoolsmx.com</a>.</p>
   </section>
 
   <section id="thanks" hidden>
@@ -103,9 +101,10 @@
     $('shop').hidden = true; $('closed').hidden = true; $('thanks').hidden = false;
     return;
   }
-  // Cards are off until December 11 (Kam, Dec 3). To open the shop again: OPEN = true.
+  // Sold in person, not advertised (Kam, Dec 3). To open the shop: OPEN = true, and then only for the trailer's QR code
+  // (mototoolsmx.com/kit/?trailer) and for someone coming back from the payment page. Anyone else sees the email line.
   const OPEN = false;
-  if (!OPEN) return;
+  if (!OPEN || !(query.has('trailer') || SOLD.includes(query.get('back')))) return;
   $('shop').hidden = false; $('closed').hidden = true;
   const said = words => { $('said').textContent = words; };
   if (SOLD.includes(query.get('back'))) { document.querySelector('input[value="' + query.get('back') + '"]').checked = true; said('No charge was made. Pick up where you left off.'); }
