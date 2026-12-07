@@ -40,7 +40,7 @@
   .totalnote { color: var(--muted); font-size: 14px; margin: 4px 4px 0; }
   label.field { display: grid; gap: 6px; margin: 18px 0 0; font-weight: 600; }
   label.field small { color: var(--muted); font-weight: 400; }
-  input[type=text], input[type=tel] { width: 100%; font: inherit; color: var(--ink); background: #101113; border: 1px solid var(--line); border-radius: 10px; padding: 14px; min-height: 52px; }
+  input[type=text], input[type=tel], input[type=email] { width: 100%; font: inherit; color: var(--ink); background: #101113; border: 1px solid var(--line); border-radius: 10px; padding: 14px; min-height: 52px; }
   .btn { display: block; width: 100%; text-align: center; text-decoration: none; background: var(--orange); color: #17191C; font: 800 22px 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .04em; border: 0; border-radius: 12px; padding: 16px; min-height: 56px; margin: 22px 0 0; cursor: pointer; }
   .btn.ghost { background: transparent; color: var(--ink); border: 2px solid var(--line); margin-top: 12px; }
   .said { min-height: 24px; margin: 12px 0 0; text-align: center; color: #ffb48a; }
@@ -92,10 +92,12 @@
     <label class="field">Your name<input type="text" id="name" name="name" autocomplete="name" required></label>
     <label class="field">Rider's first name and number<small>Like: Sam #21</small><input type="text" id="rider" name="rider"></label>
     <label class="field">Your cell<small>So we can find you at the race.</small><input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel"></label>
+    <label class="field">Your email<small>The one you'll sign in to the app with. We set your page up with it.</small><input type="email" id="email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"></label>
+    <label class="field">Who sent you?<small>Optional. A friend, a mechanic, a team.</small><input type="text" id="from" name="from" maxlength="60"></label>
     <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
     <button class="btn" type="submit" id="send">Reserve mine</button>
     <p class="said" id="said" role="status" aria-live="polite"></p>
-    <p class="fine">Nothing is charged now. You pay when you pick it up at the race. We only use your name and cell to find you there.</p>
+    <p class="fine">Nothing is charged now. You pay when you pick it up at the race. We only use your name, cell and email to find you there and set you up.</p>
   </form>
   <div class="done" id="done" hidden role="status">
     <h2 style="margin:0 0 8px">You're reserved.</h2>
@@ -136,13 +138,13 @@
     const lines = rows.filter(count).map(row => count(row) + ' x ' + row.dataset.says + ', $' + row.dataset.price + ' each');
     if (!lines.length) { $('said').textContent = 'Add at least one thing with the + button.'; return; }
     if (!name) { $('said').textContent = 'Add your name first.'; $('name').focus(); return; }
-    const body = ['Reserve for Mesquite:', ...lines, 'Total at the race: $' + total + ' before tax', '', 'Name: ' + name, 'Rider: ' + $('rider').value.trim(), 'Cell: ' + $('phone').value.trim()].join('\r\n');
+    const body = ['Reserve for Mesquite:', ...lines, 'Total at the race: $' + total + ' before tax', '', 'Name: ' + name, 'Rider: ' + $('rider').value.trim(), 'Cell: ' + $('phone').value.trim(), 'Email: ' + $('email').value.trim(), 'Sent by: ' + $('from').value.trim()].join('\r\n');
     // Save it on our server first. If that can't happen (offline, server down), fall back to an email they send.
     const button = $('send'); button.disabled = true; button.textContent = 'Saving...'; $('said').textContent = '';
     try {
       const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 10000);
       const answer = await fetch(SAVE, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, signal: stop.signal, body: JSON.stringify({
-        name, rider: $('rider').value.trim(), phone: $('phone').value.trim(), website: $('website').value,
+        name, rider: $('rider').value.trim(), phone: $('phone').value.trim(), email: $('email').value.trim(), from: $('from').value.trim(), website: $('website').value,
         items: rows.filter(count).map(row => ({ item: row.dataset.item, qty: count(row) })) }) });
       clearTimeout(timer);
       if (answer.status === 202) {
