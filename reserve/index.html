@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Moto Tools</title>
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Moto Tools">
+<meta property="og:image" content="https://mototoolsmx.com/img/share-wordmark.png">
+<link rel="icon" href="../img/icon-wordmark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Kam, Dec 6: no money until Mesquite. Every Order button and every QR code on the sell sheet lands here.
+     It opens the family's own email app with the reservation filled in; nothing is saved on this site. */
+  :root { --orange: #F26B1D; --ink: #F5F3EE; --muted: #A9ADB3; --bg: #17191C; --panel: #212429; --line: #30343A; --good: #3EE08F; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.5 Barlow, system-ui, -apple-system, sans-serif; }
+  a { color: var(--orange); }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 56px max(16px, env(safe-area-inset-left, 0px)); }
+  header { text-align: center; padding: 32px 0 10px; }
+  header img { width: 100%; max-width: 230px; height: auto; }
+  h1 { font: italic 800 40px/1 'Barlow Condensed', 'Arial Narrow', sans-serif; text-transform: uppercase; text-align: center; margin: 18px 0 6px; }
+  .lead { text-align: center; color: var(--muted); margin: 0 0 20px; }
+  .picks { display: grid; gap: 12px; margin: 0; padding: 0; border: 0; }
+  .pick { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: start; background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 14px 16px; cursor: pointer; }
+  .pick input { position: absolute; opacity: 0; pointer-events: none; }
+  .pick:has(input:checked) { border-color: var(--orange); background: #2a2520; }
+  .pick:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .pick b { font: 800 22px/1.1 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+  .pick .price { font: 800 26px/1 'Barlow Condensed', sans-serif; color: var(--orange); }
+  .pick small { grid-column: 1 / -1; color: var(--muted); font-size: 15px; }
+  label.field { display: grid; gap: 6px; margin: 18px 0 0; font-weight: 600; }
+  label.field small { color: var(--muted); font-weight: 400; }
+  input[type=text], input[type=tel] { width: 100%; font: inherit; color: var(--ink); background: #101113; border: 1px solid var(--line); border-radius: 10px; padding: 14px; min-height: 52px; }
+  .btn { display: block; width: 100%; text-align: center; text-decoration: none; background: var(--orange); color: #17191C; font: 800 22px 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .04em; border: 0; border-radius: 12px; padding: 16px; min-height: 56px; margin: 22px 0 0; cursor: pointer; }
+  .btn.ghost { background: transparent; color: var(--ink); border: 2px solid var(--line); margin-top: 12px; }
+  .said { min-height: 24px; margin: 12px 0 0; text-align: center; color: #ffb48a; }
+  .fine { color: var(--muted); font-size: 14px; text-align: center; margin: 16px 0 0; }
+  .fall { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-top: 18px; display: grid; gap: 10px; }
+  .fall p { margin: 0; }
+  .fall b { user-select: all; -webkit-user-select: all; }
+  .fall pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 400 15px/1.5 Barlow, system-ui, sans-serif; color: var(--muted); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><a href="../"><img src="../img/wordmark.png" alt="Moto Tools"></a></header>
+  <h1>Reserve yours</h1>
+  <p class="lead">We launch at Mesquite, December 11 and 12. Limited quantities. No payment now: you pay when we hand it to you and set it up at the race.</p>
+  <form id="form" novalidate>
+    <fieldset class="picks">
+      <label class="pick"><input type="radio" name="product" value="kit" data-says="Starter kit, $249" checked><b>Starter kit</b><span class="price">$249</span><small>The GPS box, its case and a year of service.</small></label>
+      <label class="pick"><input type="radio" name="product" value="case" data-says="Case and a year for my Dragy Lite, $99"><b>Have a Dragy Lite</b><span class="price">$99</span><small>The case for it and a year of service. Bring your box and we put it in the case at the race.</small></label>
+      <label class="pick"><input type="radio" name="product" value="racebox" data-says="A year of service for my RaceBox, $99"><b>Have a RaceBox</b><span class="price">$99</span><small>A year of service.</small></label>
+      <label class="pick"><input type="radio" name="product" value="second" data-says="Second rider, $40"><b>Second rider</b><span class="price">$40</span><small>Another rider in your family, sharing the same box. A year of service for them.</small></label>
+      <label class="pick"><input type="radio" name="product" value="box2" data-says="Second box and case, $150"><b>Second box and case</b><span class="price">$150</span><small>A box and case for a second bike.</small></label>
+    </fieldset>
+    <label class="field">Your name<input type="text" id="name" name="name" autocomplete="name" required></label>
+    <label class="field">Rider's first name and number<small>Like: Sam #21</small><input type="text" id="rider" name="rider"></label>
+    <label class="field">Your cell<small>So we can find you at the race.</small><input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel"></label>
+    <button class="btn" type="submit">Reserve mine</button>
+    <p class="said" id="said" role="status" aria-live="polite"></p>
+    <p class="fine">This opens your email app with your reservation filled in. Hit send and you're on the list. Nothing is saved on this site.</p>
+  </form>
+  <div class="fall" id="fall" hidden>
+    <p>No email app opened? Copy this and send it to <b>hello@mototoolsmx.com</b>, or message it to us on Instagram.</p>
+    <pre id="falltext"></pre>
+    <button class="btn" type="button" id="copy" style="margin-top:0">Copy my reservation</button>
+  </div>
+  <a class="btn ghost" href="https://www.instagram.com/mototools.mx/">Or message @mototools.mx</a>
+  <p class="fine">30-day money-back guarantee. See us for details.</p>
+  <p class="fine">Questions? <a href="mailto:hello@mototoolsmx.com">hello@mototoolsmx.com</a> · <a href="../support/">Support</a> · <a href="../terms/">Terms</a> · <a href="../privacy/">Privacy</a></p>
+</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), pick = new URLSearchParams(location.search).get('pick');
+  const first = pick && document.querySelector('input[name=product][value="' + pick.replace(/[^a-z0-9]/g, '') + '"]');
+  if (first) first.checked = true;
+  $('form').addEventListener('submit', event => {
+    event.preventDefault();
+    const name = $('name').value.trim(), what = document.querySelector('input[name=product]:checked').dataset.says;
+    if (!name) { $('said').textContent = 'Add your name first.'; $('name').focus(); return; }
+    const body = ['Reserve for Mesquite: ' + what, 'Name: ' + name, 'Rider: ' + $('rider').value.trim(), 'Cell: ' + $('phone').value.trim()].join('\r\n');
+    location.href = 'mailto:hello@mototoolsmx.com?subject=' + encodeURIComponent('Reserve: ' + what + ' (' + name + ')') + '&body=' + encodeURIComponent(body);
+    // Some phones have no email app set up, so nothing opens. Show the words to copy instead.
+    $('falltext').textContent = body.replace(/\r/g, ''); $('fall').hidden = false; $('said').textContent = 'Hit send in your email app and you are on the list.';
+  });
+  $('copy').addEventListener('click', event => {
+    const text = $('falltext').textContent, button = event.currentTarget, done = () => { button.textContent = 'Copied'; };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => {}); 
+  });
+})();
+</script>
+</body>
+</html>

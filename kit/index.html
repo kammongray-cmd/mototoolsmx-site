@@ -105,7 +105,9 @@
   // Sold in person, not advertised (Kam, Dec 3). To open the shop: OPEN = true, and then only for the trailer's QR code
   // (mototoolsmx.com/kit/?trailer) and for someone coming back from the payment page. Anyone else sees the email line.
   const OPEN = false;
-  if (!OPEN || !(query.has('trailer') || SOLD.includes(query.get('back')))) return;
+  // While the shop is closed, every visitor and every sell-sheet QR code goes to the reserve page (Kam, Dec 6).
+  if (!OPEN) { location.replace('../reserve/' + (query.get('pick') ? '?pick=' + encodeURIComponent(query.get('pick')) : '')); return; }
+  if (!(query.has('trailer') || SOLD.includes(query.get('back')))) return;
   $('shop').hidden = false; $('closed').hidden = true;
   const said = words => { $('said').textContent = words; };
   // Each QR code on Kam's sell sheet opens this page with its item picked: ?trailer&pick=case (Kam, Dec 6).
