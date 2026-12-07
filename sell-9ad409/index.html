@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Moto Tools Sell Sheet</title>
+<link rel="icon" href="../img/icon-wordmark.png">
+<link rel="apple-touch-icon" href="../img/icon-wordmark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Kam, Dec 6: a page only Kam and Brandy know. One card per thing for sale, each with its own QR code.
+     The buyer scans it and pays on their own phone at /kit/. Prints as one letter page for the backpack. */
+  :root { --orange: #F26B1D; --ink: #F5F3EE; --muted: #A9ADB3; --bg: #17191C; --panel: #212429; --line: #30343A; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.45 Barlow, system-ui, -apple-system, sans-serif; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 20px max(16px, env(safe-area-inset-right, 0px)) 60px max(16px, env(safe-area-inset-left, 0px)); }
+  header { text-align: center; }
+  header img { width: 100%; max-width: 200px; height: auto; }
+  h1 { font: 800 30px/1 'Barlow Condensed', 'Arial Narrow', sans-serif; text-transform: uppercase; text-align: center; margin: 12px 0 4px; }
+  .lead { text-align: center; color: var(--muted); margin: 0 0 18px; }
+  .cards { display: grid; gap: 14px; }
+  .card { display: grid; grid-template-columns: 1fr 132px; gap: 6px 14px; align-items: center; width: 100%; text-align: left; color: inherit; font: inherit; background: var(--panel); border: 2px solid var(--line); border-radius: 16px; padding: 14px; cursor: pointer; }
+  .card h2 { font: 800 26px/1.05 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .02em; margin: 0; }
+  .card .price { font: 800 34px/1 'Barlow Condensed', sans-serif; color: var(--orange); display: block; margin: 4px 0 6px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15.5px; }
+  .card img { width: 132px; height: 132px; border-radius: 10px; background: #fff; display: block; }
+  .card .tap { grid-column: 1 / -1; color: var(--orange); font: 600 15px Barlow, sans-serif; margin-top: 4px; }
+  .card.plain { cursor: default; grid-template-columns: 1fr; }
+  .note { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin-top: 18px; }
+  .note h3 { font: 800 20px/1.1 'Barlow Condensed', sans-serif; text-transform: uppercase; margin: 0 0 8px; }
+  .note ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+  .show { position: fixed; inset: 0; background: #fff; color: #17191C; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 20px; text-align: center; z-index: 5; }
+  .show img { width: min(86vw, 62vh); height: auto; }
+  .show b { font: 800 34px/1 'Barlow Condensed', sans-serif; text-transform: uppercase; }
+  .show span { font: 800 44px/1 'Barlow Condensed', sans-serif; color: #D9560F; }
+  .show small { color: #555; font-size: 17px; }
+  [hidden] { display: none !important; }
+  .printonly { display: none; }
+  @media print {
+    @page { size: letter portrait; margin: 0.4in; }
+    html, body { height: auto; }
+    .wrap { padding-bottom: 0 !important; }
+    body { background: #fff; color: #000; font-size: 12.5pt; }
+    .wrap { max-width: none; padding: 0; }
+    header img { max-width: 1.7in; filter: invert(1) hue-rotate(180deg); }
+    h1 { font-size: 20pt; margin: 6pt 0 2pt; }
+    .lead, .note, .card .tap, .show, .card.plain, h1.screen { display: none !important; }
+    h1.printonly { display: block; color: #000; margin: 6pt 0 2pt; font-size: 22pt; }
+    .printonly { display: block; text-align: center; color: #333; margin: 0 0 10pt; font-size: 11pt; }
+    .cards { grid-template-columns: 1fr 1fr; gap: 0.2in; }
+    .card { background: #fff; border: 1.5pt solid #000; border-radius: 10pt; grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 0.18in; break-inside: avoid; }
+    .card h2 { font-size: 19pt; }
+    .card .price { color: #000; font-size: 26pt; }
+    .card p { color: #222; font-size: 10.5pt; }
+    .card img { width: 1.85in; height: 1.85in; order: 3; margin-top: 6pt; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img src="../img/wordmark.png" alt="Moto Tools"></header>
+  <h1 class="screen">Sell sheet</h1>
+  <h1 class="printonly">Pick yours and scan</h1>
+  <p class="lead">Tap one to make its code big. They scan it and pay on their own phone.</p>
+  <p class="printonly">Scan the one you want with your phone camera. You pay by card on your own phone.</p>
+
+  <div class="cards" id="cards">
+    <button class="card" type="button" data-qr="qr-kit.png" data-name="Starter kit" data-price="$249">
+      <div><h2>Starter kit</h2><span class="price">$249</span><p>The GPS box, its case and a year of service. Everything you need.</p></div>
+      <img src="qr-kit.png" alt="QR code for the starter kit">
+      <span class="tap">Tap to show the code</span>
+    </button>
+    <button class="card" type="button" data-qr="qr-case.png" data-name="Case and a year" data-price="$99">
+      <div><h2>Have a Dragy Lite</h2><span class="price">$99</span><p>Bring your own Dragy Lite. The case for it and a year of service.</p></div>
+      <img src="qr-case.png" alt="QR code for the case and a year of service">
+      <span class="tap">Tap to show the code</span>
+    </button>
+    <button class="card" type="button" data-qr="qr-case.png" data-name="RaceBox year of service" data-price="$99">
+      <div><h2>Have a RaceBox</h2><span class="price">$99</span><p>Bring your own RaceBox. A year of service. On the next page it is the choice called Case.</p></div>
+      <img src="qr-case.png" alt="QR code for a year of service with a RaceBox">
+      <span class="tap">Tap to show the code</span>
+    </button>
+    <button class="card" type="button" data-qr="qr-second.png" data-name="Second rider" data-price="$40">
+      <div><h2>Second rider</h2><span class="price">$40</span><p>Another rider in the family, sharing the same box. A year of service for them.</p></div>
+      <img src="qr-second.png" alt="QR code for a second rider">
+      <span class="tap">Tap to show the code</span>
+    </button>
+    <div class="card plain">
+      <div><h2>Second box and case</h2><span class="price">$150</span><p>A box and case for a second bike. Cash or Venmo for now, then record it in admin on their family.</p></div>
+    </div>
+  </div>
+
+  <div class="note">
+    <h3>The handoff</h3>
+    <ol>
+      <li>They scan and pay with the email they will sign in with.</li>
+      <li>They get the app and sign in with that same email.</li>
+      <li>Add the rider, pair the box, do the first sync before they walk away.</li>
+      <li>Cash or Venmo: record it in admin on their family.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="show" id="show" hidden>
+  <b id="showName"></b><span id="showPrice"></span>
+  <img id="showQr" alt="">
+  <small>Scan with your phone camera. Tap anywhere to close.</small>
+</div>
+<script>
+(() => {
+  const show = document.getElementById('show');
+  for (const card of document.querySelectorAll('button.card')) card.addEventListener('click', () => {
+    document.getElementById('showName').textContent = card.dataset.name;
+    document.getElementById('showPrice').textContent = card.dataset.price;
+    const qr = document.getElementById('showQr'); qr.src = card.dataset.qr; qr.alt = 'QR code for ' + card.dataset.name;
+    show.hidden = false;
+  });
+  show.addEventListener('click', () => { show.hidden = true; });
+})();
+</script>
+</body>
+</html>

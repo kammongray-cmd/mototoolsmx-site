@@ -59,6 +59,7 @@
       <fieldset class="picks" id="picks">
         <label class="pick" data-product="kit"><input type="radio" name="product" value="kit" checked><b>Starter kit</b><span class="price">$249</span><small>The GPS box, its case and a year of service.</small></label>
         <label class="pick" data-product="case"><input type="radio" name="product" value="case"><b>Case</b><span class="price">$99</span><small>Already have a Dragy Lite? The case for it and a year of service. The case fits the Dragy Lite only. Have a RaceBox? Pick this one for your year of service.</small></label>
+        <label class="pick" data-product="second"><input type="radio" name="product" value="second"><b>Second rider</b><span class="price">$40</span><small>Another rider in your family, sharing the box you have. A year of service for them.</small></label>
       </fieldset>
       <label class="field">Your email
         <small>Use the email you sign in to the app with. That is how the payment finds your family.</small>
@@ -95,8 +96,8 @@
   const local = new URLSearchParams(location.search).get('api') || '';
   const API = /^http:\/\/(localhost|127\.0\.0\.1):\d{2,5}$/.test(local) ? local : 'https://app.mototoolsmx.com';
   const $ = id => document.getElementById(id), query = new URLSearchParams(location.search);
-  // The second rider isn't sold here until the app sells it (Kam, Dec 3).
-  const SOLD = ['kit', 'case'];
+  // Second rider is sold here too, in person at the trailer (Kam, Dec 6).
+  const SOLD = ['kit', 'case', 'second'];
   if (query.has('paid')) {
     $('shop').hidden = true; $('closed').hidden = true; $('thanks').hidden = false;
     return;
@@ -107,6 +108,8 @@
   if (!OPEN || !(query.has('trailer') || SOLD.includes(query.get('back')))) return;
   $('shop').hidden = false; $('closed').hidden = true;
   const said = words => { $('said').textContent = words; };
+  // Each QR code on Kam's sell sheet opens this page with its item picked: ?trailer&pick=case (Kam, Dec 6).
+  if (SOLD.includes(query.get('pick'))) document.querySelector('input[value="' + query.get('pick') + '"]').checked = true;
   if (SOLD.includes(query.get('back'))) { document.querySelector('input[value="' + query.get('back') + '"]').checked = true; said('No charge was made. Pick up where you left off.'); }
   // Only what can be bought is shown; if card payments are off, say so instead of a button that fails.
   fetch(API + '/api/kit/checkout').then(answer => answer.ok ? answer.json() : null).then(sale => {
