@@ -25,13 +25,19 @@
   h1 { font: italic 800 40px/1 'Barlow Condensed', 'Arial Narrow', sans-serif; text-transform: uppercase; text-align: center; margin: 18px 0 6px; }
   .lead { text-align: center; color: var(--muted); margin: 0 0 20px; }
   .picks { display: grid; gap: 12px; margin: 0; padding: 0; border: 0; }
-  .pick { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: start; background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 14px 16px; cursor: pointer; }
-  .pick input { position: absolute; opacity: 0; pointer-events: none; }
-  .pick:has(input:checked) { border-color: var(--orange); background: #2a2520; }
-  .pick:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
-  .pick b { font: 800 22px/1.1 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .02em; }
-  .pick .price { font: 800 26px/1 'Barlow Condensed', sans-serif; color: var(--orange); }
+  .pick { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .pick.has { border-color: var(--orange); background: #2a2520; }
+  .pick b { font: 800 22px/1.1 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .02em; display: block; }
+  .pick .price { font: 800 24px/1 'Barlow Condensed', sans-serif; color: var(--orange); }
   .pick small { grid-column: 1 / -1; color: var(--muted); font-size: 15px; }
+  .qty { display: grid; grid-template-columns: 48px 34px 48px; align-items: center; text-align: center; }
+  .qty button { width: 48px; height: 48px; border-radius: 12px; border: 2px solid var(--line); background: #101113; color: var(--ink); font: 800 26px/1 'Barlow Condensed', sans-serif; cursor: pointer; }
+  .qty button.add { border-color: var(--orange); color: var(--orange); }
+  .qty button:disabled { opacity: .35; cursor: default; }
+  .qty output { font: 800 24px/1 'Barlow Condensed', sans-serif; }
+  .total { display: flex; justify-content: space-between; align-items: baseline; border-top: 2px solid var(--line); margin: 18px 0 0; padding: 14px 4px 0; font: 800 26px/1 'Barlow Condensed', sans-serif; text-transform: uppercase; }
+  .total span:last-child { color: var(--orange); font-size: 34px; }
+  .totalnote { color: var(--muted); font-size: 14px; margin: 4px 4px 0; }
   label.field { display: grid; gap: 6px; margin: 18px 0 0; font-weight: 600; }
   label.field small { color: var(--muted); font-weight: 400; }
   input[type=text], input[type=tel] { width: 100%; font: inherit; color: var(--ink); background: #101113; border: 1px solid var(--line); border-radius: 10px; padding: 14px; min-height: 52px; }
@@ -52,13 +58,35 @@
   <h1>Reserve yours</h1>
   <p class="lead">We launch at Mesquite, December 11 and 12. Limited quantities. No payment now: you pay when we hand it to you and set it up at the race.</p>
   <form id="form" novalidate>
-    <fieldset class="picks">
-      <label class="pick"><input type="radio" name="product" value="kit" data-says="Starter kit, $249" checked><b>Starter kit</b><span class="price">$249</span><small>The GPS box, its case and a year of service.</small></label>
-      <label class="pick"><input type="radio" name="product" value="case" data-says="Case and a year for my Dragy Lite, $99"><b>Have a Dragy Lite</b><span class="price">$99</span><small>The case for it and a year of service. Bring your box and we put it in the case at the race.</small></label>
-      <label class="pick"><input type="radio" name="product" value="racebox" data-says="A year of service for my RaceBox, $99"><b>Have a RaceBox</b><span class="price">$99</span><small>A year of service.</small></label>
-      <label class="pick"><input type="radio" name="product" value="second" data-says="Second rider, $40"><b>Second rider</b><span class="price">$40</span><small>Another rider in your family, sharing the same box. A year of service for them.</small></label>
-      <label class="pick"><input type="radio" name="product" value="box2" data-says="Second box and case, $150"><b>Second box and case</b><span class="price">$150</span><small>A box and case for a second bike.</small></label>
-    </fieldset>
+    <div class="picks" id="picks">
+      <div class="pick" data-item="kit" data-price="249" data-says="Starter kit">
+        <div><b>Starter kit</b><span class="price">$249</span></div>
+        <div class="qty"><button type="button" class="less" aria-label="One less Starter kit">&minus;</button><output aria-live="polite">0</output><button type="button" class="add" aria-label="Add a Starter kit">+</button></div>
+        <small>The GPS box, its case and a year of service.</small>
+      </div>
+      <div class="pick" data-item="case" data-price="99" data-says="Case and a year for my Dragy Lite">
+        <div><b>Have a Dragy Lite</b><span class="price">$99</span></div>
+        <div class="qty"><button type="button" class="less" aria-label="One less Have a Dragy Lite">&minus;</button><output aria-live="polite">0</output><button type="button" class="add" aria-label="Add a Have a Dragy Lite">+</button></div>
+        <small>The case for it and a year of service. Bring your box and we put it in the case at the race.</small>
+      </div>
+      <div class="pick" data-item="racebox" data-price="99" data-says="A year of service for my RaceBox">
+        <div><b>Have a RaceBox</b><span class="price">$99</span></div>
+        <div class="qty"><button type="button" class="less" aria-label="One less Have a RaceBox">&minus;</button><output aria-live="polite">0</output><button type="button" class="add" aria-label="Add a Have a RaceBox">+</button></div>
+        <small>A year of service.</small>
+      </div>
+      <div class="pick" data-item="second" data-price="40" data-says="Second rider">
+        <div><b>Second rider</b><span class="price">$40</span></div>
+        <div class="qty"><button type="button" class="less" aria-label="One less Second rider">&minus;</button><output aria-live="polite">0</output><button type="button" class="add" aria-label="Add a Second rider">+</button></div>
+        <small>Another rider in your family, sharing the same box. A year of service for them.</small>
+      </div>
+      <div class="pick" data-item="box2" data-price="150" data-says="Second box and case">
+        <div><b>Second box and case</b><span class="price">$150</span></div>
+        <div class="qty"><button type="button" class="less" aria-label="One less Second box and case">&minus;</button><output aria-live="polite">0</output><button type="button" class="add" aria-label="Add a Second box and case">+</button></div>
+        <small>A box and case for a second bike.</small>
+      </div>
+    </div>
+    <div class="total"><span>Total at the race</span><span id="total">$0</span></div>
+    <p class="totalnote">Before sales tax. Nothing is charged now.</p>
     <label class="field">Your name<input type="text" id="name" name="name" autocomplete="name" required></label>
     <label class="field">Rider's first name and number<small>Like: Sam #21</small><input type="text" id="rider" name="rider"></label>
     <label class="field">Your cell<small>So we can find you at the race.</small><input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel"></label>
@@ -77,21 +105,36 @@
 </div>
 <script>
 (() => {
-  const $ = id => document.getElementById(id), pick = new URLSearchParams(location.search).get('pick');
-  const first = pick && document.querySelector('input[name=product][value="' + pick.replace(/[^a-z0-9]/g, '') + '"]');
-  if (first) first.checked = true;
+  const $ = id => document.getElementById(id), rows = [...document.querySelectorAll('.pick')];
+  const count = row => +row.querySelector('output').textContent;
+  const draw = () => {
+    let total = 0;
+    for (const row of rows) { const n = count(row); total += n * +row.dataset.price; row.classList.toggle('has', n > 0); row.querySelector('.less').disabled = n === 0; row.querySelector('.add').disabled = n >= 9; }
+    $('total').textContent = '$' + total; return total;
+  };
+  for (const row of rows) {
+    const set = n => { row.querySelector('output').textContent = Math.max(0, Math.min(9, n)); $('said').textContent = ''; draw(); };
+    row.querySelector('.add').addEventListener('click', () => set(count(row) + 1));
+    row.querySelector('.less').addEventListener('click', () => set(count(row) - 1));
+  }
+  // A sell-sheet QR code or a button can open this page with one item already added: ?pick=case. No pick: one starter kit.
+  const pick = (new URLSearchParams(location.search).get('pick') || '').replace(/[^a-z0-9]/g, '');
+  const first = rows.find(row => row.dataset.item === pick) || rows[0];
+  first.querySelector('output').textContent = 1; draw();
   $('form').addEventListener('submit', event => {
     event.preventDefault();
-    const name = $('name').value.trim(), what = document.querySelector('input[name=product]:checked').dataset.says;
+    const name = $('name').value.trim(), total = draw();
+    const lines = rows.filter(count).map(row => count(row) + ' x ' + row.dataset.says + ', $' + row.dataset.price + ' each');
+    if (!lines.length) { $('said').textContent = 'Add at least one thing with the + button.'; return; }
     if (!name) { $('said').textContent = 'Add your name first.'; $('name').focus(); return; }
-    const body = ['Reserve for Mesquite: ' + what, 'Name: ' + name, 'Rider: ' + $('rider').value.trim(), 'Cell: ' + $('phone').value.trim()].join('\r\n');
-    location.href = 'mailto:hello@mototoolsmx.com?subject=' + encodeURIComponent('Reserve: ' + what + ' (' + name + ')') + '&body=' + encodeURIComponent(body);
+    const body = ['Reserve for Mesquite:', ...lines, 'Total at the race: $' + total + ' before tax', '', 'Name: ' + name, 'Rider: ' + $('rider').value.trim(), 'Cell: ' + $('phone').value.trim()].join('\r\n');
+    location.href = 'mailto:hello@mototoolsmx.com?subject=' + encodeURIComponent('Reserve: $' + total + ' (' + name + ')') + '&body=' + encodeURIComponent(body);
     // Some phones have no email app set up, so nothing opens. Show the words to copy instead.
     $('falltext').textContent = body.replace(/\r/g, ''); $('fall').hidden = false; $('said').textContent = 'Hit send in your email app and you are on the list.';
   });
   $('copy').addEventListener('click', event => {
     const text = $('falltext').textContent, button = event.currentTarget, done = () => { button.textContent = 'Copied'; };
-    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => {}); 
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => {});
   });
 })();
 </script>
