@@ -51,6 +51,15 @@
   .done[hidden], form[hidden] { display: none; }
   .fall b { user-select: all; -webkit-user-select: all; }
   .fall pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 400 15px/1.5 Barlow, system-ui, sans-serif; color: var(--muted); }
+  .color { border: 2px solid var(--line); border-radius: 14px; background: var(--panel); padding: 12px 16px 16px; margin: 18px 0 0; min-width: 0; }
+  .color legend { font: 800 22px/1.1 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .02em; padding: 0 6px; }
+  .color p { color: var(--muted); font-size: 15px; margin: 0 0 10px; }
+  .colors { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
+  .colors button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border-radius: 12px; border: 2px solid var(--line); background: #101113; color: var(--ink); font: 800 20px/1 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .03em; cursor: pointer; }
+  .colors button[aria-pressed=true] { border-color: var(--orange); background: #2a2520; }
+  .colors i { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #5a5f66; }
+  .mixrow { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; margin-top: 12px; font-weight: 600; }
+  .mixrow small { grid-column: 1 / -1; color: var(--muted); font-weight: 400; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -89,6 +98,20 @@
     </div>
     <div class="total"><span>Total at the race</span><span id="total">$0</span></div>
     <p class="totalnote">Before sales tax. Nothing is charged now.</p>
+    <fieldset class="color" id="color" hidden>
+      <legend>Case color</legend>
+      <p>Optional. You can still change it at the race.</p>
+      <div class="colors">
+        <button type="button" data-color="orange" aria-pressed="false"><i style="background:#F26B1D"></i>Orange</button>
+        <button type="button" data-color="black" aria-pressed="false"><i style="background:#0b0b0c"></i>Black</button>
+        <button type="button" data-color="mix" aria-pressed="false" id="mixbtn" hidden>Some of each</button>
+      </div>
+      <div class="mixrow" id="mixrow" hidden>
+        <span>Orange cases</span>
+        <div class="qty"><button type="button" id="mixless" aria-label="One less orange case">&minus;</button><output id="mixn" aria-live="polite">1</output><button type="button" class="add" id="mixadd" aria-label="One more orange case">+</button></div>
+        <small id="mixsay"></small>
+      </div>
+    </fieldset>
     <label class="field">Your name<input type="text" id="name" name="name" autocomplete="name" required></label>
     <label class="field">Rider's first name and number<small>Like: Sam #21</small><input type="text" id="rider" name="rider"></label>
     <label class="field">Your cell<small>So we can find you at the race.</small><input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel"></label>
@@ -120,8 +143,28 @@
   const draw = () => {
     let total = 0;
     for (const row of rows) { const n = count(row); total += n * +row.dataset.price; row.classList.toggle('has', n > 0); row.querySelector('.less').disabled = n === 0; row.querySelector('.add').disabled = n >= 9; }
-    $('total').textContent = '$' + total; return total;
+    $('total').textContent = '$' + total; drawColor(); return total;
   };
+  // Case color. Only the starter kit, the Dragy Lite case and the second box come with a case.
+  const colorButtons = [...document.querySelectorAll('.colors button')];
+  let color = '', orange = 1;
+  const cases = () => rows.filter(row => ['kit', 'case', 'box2'].includes(row.dataset.item)).reduce((sum, row) => sum + count(row), 0);
+  function drawColor() {
+    const n = cases();
+    $('color').hidden = n === 0; $('mixbtn').hidden = n < 2;
+    if (n < 2 && color === 'mix') color = '';
+    orange = Math.max(1, Math.min(n - 1, orange));
+    for (const button of colorButtons) button.setAttribute('aria-pressed', String(button.dataset.color === color));
+    $('mixrow').hidden = color !== 'mix';
+    $('mixn').textContent = orange; $('mixless').disabled = orange <= 1; $('mixadd').disabled = orange >= n - 1;
+    $('mixsay').textContent = 'And ' + (n - orange) + ' black.';
+  }
+  for (const button of colorButtons) button.addEventListener('click', () => { color = color === button.dataset.color ? '' : button.dataset.color; drawColor(); });
+  $('mixadd').addEventListener('click', () => { orange++; drawColor(); });
+  $('mixless').addEventListener('click', () => { orange--; drawColor(); });
+  // What we send: nothing when not picked, color for one colour, colors for a mix.
+  const colorPick = () => { const n = cases(); if (!n || !color) return {}; return color === 'mix' ? { colors: { orange, black: n - orange } } : { color }; };
+  const colorLine = () => { const pick = colorPick(); return pick.color ? 'Case color: ' + pick.color : pick.colors ? 'Case color: ' + pick.colors.orange + ' orange, ' + pick.colors.black + ' black' : ''; };
   for (const row of rows) {
     const set = n => { row.querySelector('output').textContent = Math.max(0, Math.min(9, n)); $('said').textContent = ''; draw(); };
     row.querySelector('.add').addEventListener('click', () => set(count(row) + 1));
@@ -138,17 +181,18 @@
     const lines = rows.filter(count).map(row => count(row) + ' x ' + row.dataset.says + ', $' + row.dataset.price + ' each');
     if (!lines.length) { $('said').textContent = 'Add at least one thing with the + button.'; return; }
     if (!name) { $('said').textContent = 'Add your name first.'; $('name').focus(); return; }
-    const body = ['Reserve for Mesquite:', ...lines, 'Total at the race: $' + total + ' before tax', '', 'Name: ' + name, 'Rider: ' + $('rider').value.trim(), 'Cell: ' + $('phone').value.trim(), 'Email: ' + $('email').value.trim(), 'Sent by: ' + $('from').value.trim()].join('\r\n');
+    const shade = colorLine();
+    const body = ['Reserve for Mesquite:', ...lines, ...(shade ? [shade] : []), 'Total at the race: $' + total + ' before tax', '', 'Name: ' + name, 'Rider: ' + $('rider').value.trim(), 'Cell: ' + $('phone').value.trim(), 'Email: ' + $('email').value.trim(), 'Sent by: ' + $('from').value.trim()].join('\r\n');
     // Save it on our server first. If that can't happen (offline, server down), fall back to an email they send.
     const button = $('send'); button.disabled = true; button.textContent = 'Saving...'; $('said').textContent = '';
     try {
       const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 10000);
       const answer = await fetch(SAVE, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, signal: stop.signal, body: JSON.stringify({
         name, rider: $('rider').value.trim(), phone: $('phone').value.trim(), email: $('email').value.trim(), from: $('from').value.trim(), website: $('website').value,
-        items: rows.filter(count).map(row => ({ item: row.dataset.item, qty: count(row) })) }) });
+        items: rows.filter(count).map(row => ({ item: row.dataset.item, qty: count(row) })), ...colorPick() }) });
       clearTimeout(timer);
       if (answer.status === 202) {
-        $('donetext').textContent = lines.map(line => line.replace(/, \$\d+ each$/, '')).join('\n') + '\nTotal at the race: $' + total + ' before tax';
+        $('donetext').textContent = lines.map(line => line.replace(/, \$\d+ each$/, '')).join('\n') + (shade ? '\n' + shade : '') + '\nTotal at the race: $' + total + ' before tax';
         $('form').hidden = true; $('fall').hidden = true; $('done').hidden = false; $('done').scrollIntoView({ block: 'center' }); return;
       }
       if (answer.status === 400) {
