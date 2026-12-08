@@ -60,6 +60,8 @@
   .colors i { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #5a5f66; }
   .mixrow { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; margin-top: 12px; font-weight: 600; }
   .mixrow small { grid-column: 1 / -1; color: var(--muted); font-weight: 400; }
+  .pick.full { opacity: .55; }
+  .pick .fullnote { grid-column: 1 / -1; color: #ffb48a; font-size: 15px; font-weight: 600; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -142,7 +144,7 @@
   const count = row => +row.querySelector('output').textContent;
   const draw = () => {
     let total = 0;
-    for (const row of rows) { const n = count(row); total += n * +row.dataset.price; row.classList.toggle('has', n > 0); row.querySelector('.less').disabled = n === 0; row.querySelector('.add').disabled = n >= 9; }
+    for (const row of rows) { const n = count(row); total += n * +row.dataset.price; row.classList.toggle('has', n > 0); row.querySelector('.less').disabled = n === 0; row.querySelector('.add').disabled = n >= 9 || row.classList.contains('full'); }
     $('total').textContent = '$' + total; drawColor(); return total;
   };
   // Case color. Only the starter kit, the Dragy Lite case and the second box come with a case.
@@ -175,6 +177,23 @@
   const first = rows.find(row => row.dataset.item === pick) || rows[0];
   first.querySelector('output').textContent = 1; draw();
   const SAVE = 'https://app.mototoolsmx.com/api/reserve';
+  // Boxes can run out. The server says boxesOpen: false when they have; anything else means open.
+  const FULL = 'Box reservations are full. Find us around the track at Mesquite in Moto Tools shirts.';
+  const boxesFull = (words) => {
+    for (const row of rows.filter(row => ['kit', 'box2'].includes(row.dataset.item))) {
+      row.querySelector('output').textContent = 0; row.classList.add('full');
+      if (!row.querySelector('.fullnote')) { const note = document.createElement('span'); note.className = 'fullnote'; row.append(note); }
+      row.querySelector('.fullnote').textContent = words || FULL;
+    }
+    draw();
+  };
+  (async () => {
+    try {
+      const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 6000);
+      const answer = await fetch(SAVE, { signal: stop.signal }); clearTimeout(timer);
+      if (answer.ok && (await answer.json()).boxesOpen === false) boxesFull();
+    } catch (error) {}
+  })();
   $('form').addEventListener('submit', async event => {
     event.preventDefault();
     const name = $('name').value.trim(), total = draw();
@@ -194,6 +213,11 @@
       if (answer.status === 202) {
         $('donetext').textContent = lines.map(line => line.replace(/, \$\d+ each$/, '')).join('\n') + (shade ? '\n' + shade : '') + '\nTotal at the race: $' + total + ' before tax';
         $('form').hidden = true; $('fall').hidden = true; $('done').hidden = false; $('done').scrollIntoView({ block: 'center' }); return;
+      }
+      if (answer.status === 409) {
+        const told = await answer.json().catch(() => ({}));
+        if (told.result === 'boxes-full') boxesFull(told.error);
+        $('said').textContent = told.error || FULL; button.disabled = false; button.textContent = 'Reserve mine'; return;
       }
       if (answer.status === 400) {
         const told = await answer.json().catch(() => ({}));
