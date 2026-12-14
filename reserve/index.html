@@ -116,8 +116,8 @@
     </fieldset>
     <label class="field">Your name<input type="text" id="name" name="name" autocomplete="name" required></label>
     <label class="field">Rider's first name and number<small>Like: Sam #21</small><input type="text" id="rider" name="rider"></label>
-    <label class="field">Your cell<small>In case we can't reach you by email.</small><input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel"></label>
-    <label class="field">Your email<small>The one you'll sign in to the app with. We set your page up with it.</small><input type="email" id="email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"></label>
+    <label class="field">Your cell<small>Optional. In case we can't reach you by email.</small><input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel"></label>
+    <label class="field">Your email<small>The one you'll sign in to the app with. We set your page up with it.</small><input type="email" id="email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required></label>
     <label class="field">Who sent you?<small>Optional. A friend, a mechanic, a team.</small><input type="text" id="from" name="from" maxlength="60"></label>
     <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
     <button class="btn" type="submit" id="send">Reserve mine</button>
@@ -203,7 +203,7 @@
     const lines = rows.filter(count).map(row => count(row) + ' x ' + row.dataset.says + ', $' + row.dataset.price + ' each');
     if (!lines.length) { $('said').textContent = 'Add at least one thing with the + button.'; return; }
     if (!name) { $('said').textContent = 'Add your name first.'; $('name').focus(); return; }
-    if (!/^\S+@\S+\.\S+$/.test($('email').value.trim())) { $('said').textContent = 'Add your email so we can reach you about your order.'; $('email').focus(); return; }
+    if (!/^\S+@\S+\.\S+$/.test($('email').value.trim())) { $('said').textContent = 'Add your email, so we can send you the details.'; $('email').focus(); return; }
     const shade = colorLine();
     const body = ['Moto Tools reservation:', ...lines, ...(shade ? [shade] : []), 'Total: $' + total + ' before tax', '', 'Name: ' + name, 'Rider: ' + $('rider').value.trim(), 'Cell: ' + $('phone').value.trim(), 'Email: ' + $('email').value.trim(), 'Sent by: ' + $('from').value.trim()].join('\r\n');
     // Save it on our server first. If that can't happen (offline, server down), fall back to an email they send.
