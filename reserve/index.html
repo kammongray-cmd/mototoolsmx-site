@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  /* Kam, Dec 6: no money until Mesquite. Every Order button and every QR code on the sell sheet lands here.
+  /* Kam, Dec 13: no money on this page; we email each family to set up delivery and payment. Every Order button and every QR code on the sell sheet lands here.
      It opens the family's own email app with the reservation filled in; nothing is saved on this site. */
   :root { --orange: #F26B1D; --ink: #F5F3EE; --muted: #A9ADB3; --bg: #17191C; --panel: #212429; --line: #30343A; --good: #3EE08F; }
   * { box-sizing: border-box; }
@@ -68,8 +68,8 @@
 <body>
 <div class="wrap">
   <header><a href="../"><img src="../img/wordmark.png" alt="Moto Tools"></a></header>
-  <h1>Reserve yours</h1>
-  <p class="lead">We launch at Mesquite, December 11 and 12. Limited quantities. No payment now: you pay when we hand it to you and set it up at the race.</p>
+  <h1>Reserve your kit</h1>
+  <p class="lead">Nothing is charged now. We will email you to set up how you get your order and how you pay.</p>
   <form id="form" novalidate>
     <div class="picks" id="picks">
       <div class="pick" data-item="kit" data-price="249" data-says="Starter kit">
@@ -80,7 +80,7 @@
       <div class="pick" data-item="case" data-price="99" data-says="Case and a year for my Dragy Lite">
         <div><b>Have a Dragy Lite</b><span class="price">$99</span></div>
         <div class="qty"><button type="button" class="less" aria-label="One less Have a Dragy Lite">&minus;</button><output aria-live="polite">0</output><button type="button" class="add" aria-label="Add a Have a Dragy Lite">+</button></div>
-        <small>The case for it and a year of service. Bring your box and we put it in the case at the race.</small>
+        <small>The case for it and a year of service.</small>
       </div>
       <div class="pick" data-item="racebox" data-price="99" data-says="A year of service for my RaceBox">
         <div><b>Have a RaceBox</b><span class="price">$99</span></div>
@@ -98,11 +98,11 @@
         <small>A box and case for a second bike.</small>
       </div>
     </div>
-    <div class="total"><span>Total at the race</span><span id="total">$0</span></div>
+    <div class="total"><span>Total</span><span id="total">$0</span></div>
     <p class="totalnote">Before sales tax. Nothing is charged now.</p>
     <fieldset class="color" id="color" hidden>
       <legend>Case color</legend>
-      <p>Optional. You can still change it at the race.</p>
+      <p>Optional.</p>
       <div class="colors">
         <button type="button" data-color="orange" aria-pressed="false"><i style="background:#F26B1D"></i>Orange</button>
         <button type="button" data-color="black" aria-pressed="false"><i style="background:#0b0b0c"></i>Black</button>
@@ -116,18 +116,18 @@
     </fieldset>
     <label class="field">Your name<input type="text" id="name" name="name" autocomplete="name" required></label>
     <label class="field">Rider's first name and number<small>Like: Sam #21</small><input type="text" id="rider" name="rider"></label>
-    <label class="field">Your cell<small>So we can find you at the race.</small><input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel"></label>
+    <label class="field">Your cell<small>In case we can't reach you by email.</small><input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel"></label>
     <label class="field">Your email<small>The one you'll sign in to the app with. We set your page up with it.</small><input type="email" id="email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"></label>
     <label class="field">Who sent you?<small>Optional. A friend, a mechanic, a team.</small><input type="text" id="from" name="from" maxlength="60"></label>
     <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
     <button class="btn" type="submit" id="send">Reserve mine</button>
     <p class="said" id="said" role="status" aria-live="polite"></p>
-    <p class="fine">Nothing is charged now. You pay when you pick it up at the race. We only use your name, cell and email to find you there and set you up.</p>
+    <p class="fine">Nothing is charged now. We only use your name, cell and email to reach you about your order and set you up.</p>
   </form>
   <div class="done" id="done" hidden role="status">
     <h2 style="margin:0 0 8px">You're reserved.</h2>
     <p id="donetext" style="white-space:pre-line;margin:0 0 8px"></p>
-    <p style="margin:0">We will find you at Mesquite, Dec 11 and 12. Look for us in Moto Tools shirts around the track. It will be set up and waiting, and you pay when you pick it up.</p>
+    <p style="margin:0">Nothing is charged now. We will email you to set up how you get your order and how you pay.</p>
   </div>
   <div class="fall" id="fall" hidden>
     <p>We couldn't save it from here, so we opened your email app with it filled in. Hit send and you're on the list. No email app opened? Copy this and send it to <b>hello@mototoolsmx.com</b>, or message it to us on Instagram.</p>
@@ -176,9 +176,12 @@
   const pick = (new URLSearchParams(location.search).get('pick') || '').replace(/[^a-z0-9]/g, '');
   const first = rows.find(row => row.dataset.item === pick) || rows[0];
   first.querySelector('output').textContent = 1; draw();
+  // A link can also say who sent them: ?from=Slapshot. Plain text only, and they can still change it.
+  const sentBy = (new URLSearchParams(location.search).get('from') || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  if (sentBy) $('from').value = sentBy;
   const SAVE = 'https://app.mototoolsmx.com/api/reserve';
   // Boxes can run out. The server says boxesOpen: false when they have; anything else means open.
-  const FULL = 'Box reservations are full. Find us around the track at Mesquite in Moto Tools shirts.';
+  const FULL = 'Box reservations are full right now. Questions? Email hello@mototoolsmx.com.';
   const boxesFull = (words) => {
     for (const row of rows.filter(row => ['kit', 'box2'].includes(row.dataset.item))) {
       row.querySelector('output').textContent = 0; row.classList.add('full');
@@ -201,7 +204,7 @@
     if (!lines.length) { $('said').textContent = 'Add at least one thing with the + button.'; return; }
     if (!name) { $('said').textContent = 'Add your name first.'; $('name').focus(); return; }
     const shade = colorLine();
-    const body = ['Reserve for Mesquite:', ...lines, ...(shade ? [shade] : []), 'Total at the race: $' + total + ' before tax', '', 'Name: ' + name, 'Rider: ' + $('rider').value.trim(), 'Cell: ' + $('phone').value.trim(), 'Email: ' + $('email').value.trim(), 'Sent by: ' + $('from').value.trim()].join('\r\n');
+    const body = ['Moto Tools reservation:', ...lines, ...(shade ? [shade] : []), 'Total: $' + total + ' before tax', '', 'Name: ' + name, 'Rider: ' + $('rider').value.trim(), 'Cell: ' + $('phone').value.trim(), 'Email: ' + $('email').value.trim(), 'Sent by: ' + $('from').value.trim()].join('\r\n');
     // Save it on our server first. If that can't happen (offline, server down), fall back to an email they send.
     const button = $('send'); button.disabled = true; button.textContent = 'Saving...'; $('said').textContent = '';
     try {
@@ -211,7 +214,7 @@
         items: rows.filter(count).map(row => ({ item: row.dataset.item, qty: count(row) })), ...colorPick() }) });
       clearTimeout(timer);
       if (answer.status === 202) {
-        $('donetext').textContent = lines.map(line => line.replace(/, \$\d+ each$/, '')).join('\n') + (shade ? '\n' + shade : '') + '\nTotal at the race: $' + total + ' before tax';
+        $('donetext').textContent = lines.map(line => line.replace(/, \$\d+ each$/, '')).join('\n') + (shade ? '\n' + shade : '') + '\nTotal: $' + total + ' before tax';
         $('form').hidden = true; $('fall').hidden = true; $('done').hidden = false; $('done').scrollIntoView({ block: 'center' }); return;
       }
       if (answer.status === 409) {
