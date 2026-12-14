@@ -203,6 +203,7 @@
     const lines = rows.filter(count).map(row => count(row) + ' x ' + row.dataset.says + ', $' + row.dataset.price + ' each');
     if (!lines.length) { $('said').textContent = 'Add at least one thing with the + button.'; return; }
     if (!name) { $('said').textContent = 'Add your name first.'; $('name').focus(); return; }
+    if (!/^\S+@\S+\.\S+$/.test($('email').value.trim())) { $('said').textContent = 'Add your email so we can reach you about your order.'; $('email').focus(); return; }
     const shade = colorLine();
     const body = ['Moto Tools reservation:', ...lines, ...(shade ? [shade] : []), 'Total: $' + total + ' before tax', '', 'Name: ' + name, 'Rider: ' + $('rider').value.trim(), 'Cell: ' + $('phone').value.trim(), 'Email: ' + $('email').value.trim(), 'Sent by: ' + $('from').value.trim()].join('\r\n');
     // Save it on our server first. If that can't happen (offline, server down), fall back to an email they send.
