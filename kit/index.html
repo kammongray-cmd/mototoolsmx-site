@@ -47,6 +47,10 @@
   .qty button { width: 52px; height: 52px; border-radius: 12px; border: 2px solid var(--line); background: var(--panel); color: var(--ink); font: 800 26px/1 'Barlow Condensed', sans-serif; cursor: pointer; }
   .qty button:disabled { opacity: .35; cursor: default; }
   .qty output { min-width: 32px; text-align: center; font: 800 28px/1 'Barlow Condensed', sans-serif; }
+  .case { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: center; }
+  .case.many1 { grid-template-columns: 64px 1fr 1fr; }
+  .case span { font-weight: 600; }
+  .case .pick { padding-left: 8px; padding-right: 8px; }
   .why { grid-column: 1 / -1; margin: 0 0 4px; }
   .pick.count { grid-template-columns: 1fr; }
   .sum { margin: 20px 0 0; border-top: 1px solid var(--line); padding-top: 10px; }
@@ -100,22 +104,14 @@
         <p class="why" id="why"></p>
         <label class="pick count"><input type="radio" name="boxes" value="1"><b>1 box</b><span class="price" id="cost1"></span><small id="note1"></small></label>
         <label class="pick count" id="twoRow"><input type="radio" name="boxes" value="2"><b>2 boxes</b><span class="price" id="cost2"></span><small id="note2"></small></label>
+        <div class="many" id="casesRow" hidden><span>Cases<small id="caseNote"></small></span><div class="qty"><button type="button" id="caseLess" aria-label="One less case">&minus;</button><output id="cases" aria-live="polite">1</output><button type="button" id="caseAdd" aria-label="One more case">+</button></div></div>
       </fieldset>
       <fieldset class="picks" id="ships" hidden>
         <legend>How do you want to get it?</legend>
         <label class="pick" id="raceRow"><input type="radio" name="ship" value="race"><b id="raceName"></b><span class="price">Free</span><small id="raceWhen"></small><small>We hand it to you and help you set it up.</small></label>
         <label class="pick"><input type="radio" name="ship" value="mail"><b>Mail it to me</b><span class="price" id="mailPrice"></span><small id="mailWhen"></small><small>You type your address on the payment page.</small></label>
       </fieldset>
-      <div id="colors" hidden>
-        <fieldset class="picks two" id="color1"><legend></legend>
-          <label class="pick color"><input type="radio" name="color1" value="orange"><i style="background:#F26B1D"></i><b>Orange</b></label>
-          <label class="pick color"><input type="radio" name="color1" value="black"><i style="background:#0b0b0c"></i><b>Black</b></label>
-        </fieldset>
-        <fieldset class="picks two" id="color2" hidden><legend>Second case?</legend>
-          <label class="pick color"><input type="radio" name="color2" value="orange"><i style="background:#F26B1D"></i><b>Orange</b></label>
-          <label class="pick color"><input type="radio" name="color2" value="black"><i style="background:#0b0b0c"></i><b>Black</b></label>
-        </fieldset>
-      </div>
+      <fieldset class="picks" id="colors" hidden><legend></legend></fieldset>
       <div id="last" hidden>
         <label class="field">Your email
           <small>Use the one you sign in to the app with, or will. It's how we find your rider's page.</small>
@@ -165,18 +161,31 @@
   let shop = null, full = false;
   const isBox = buy => buy === 'kit' || buy === 'case', riders = () => picked('more') === 'yes' ? Number($('riders').textContent) : 1;
   const set = (name, value) => { const one = document.querySelector('input[name=' + name + '][value="' + value + '"]'); if (one) one.checked = true; }, unset = name => { const one = document.querySelector('input[name=' + name + ']:checked'); if (one) one.checked = false; };
-  // What we suggest (Kam, Dec 14). Both choices show their price, and either is fine.
+  // What we suggest (Kam, Dec 14). Both choices show their price, and either is fine. A case stays on each bike.
   function suggest(many, bikes) {
-    if (many && bikes) return [2, 'We recommend 2 boxes', 'With more than one rider and more than one bike, one box is a lot of swapping. It can only record one rider at a time.'];
+    if (many && bikes) return [2, 'We recommend 2 boxes', 'With one box, that\'s a lot of swapping, and it can only record one rider at a time.'];
     if (many) return [2, 'We recommend 2 boxes', 'You can do it with 1. You\'ll be swapping it between motos, and it can only record one rider at a time.'];
-    if (bikes) return [1, 'One box works great', 'Just move it to the bike you\'re riding. Some people like a second box so they never have to swap.'];
+    if (bikes) return [1, 'One box works great', 'Keep a case on each bike and move the box to the one you\'re riding. Some people like a second box so they never have to swap.'];
     return [1, 'One box is all you need', 'One rider, one bike. You\'re set.'];
+  }
+  // Cases: one comes with each of our boxes, and with the Dragy Lite choice. Past those it's a case for every bike,
+  // until they change the number. A RaceBox doesn't go in our case, so none is offered for it.
+  const MORE = 4, PAIRS = MORE + 2; let wanted = 0;
+  const included = boxes => (isBox(picked('buy')) ? 1 : 0) + (boxes === 2 ? 1 : 0);
+  function casesFor(boxes) {
+    const least = included(boxes); if (!shop.cents.xcase || !isBox(picked('buy'))) return least;
+    return Math.min(least + MORE, Math.max(least, wanted || riders() + (picked('bikes') === 'yes' ? 1 : 0)));
+  }
+  for (let i = 1; i <= PAIRS; i++) {
+    const row = document.createElement('div'), name = document.createElement('span'); row.className = 'case'; row.id = 'color' + i; name.textContent = 'Case ' + i; row.append(name);
+    for (const [value, word, shade] of [['orange', 'Orange', '#F26B1D'], ['black', 'Black', '#0b0b0c']]) { const label = document.createElement('label'), input = document.createElement('input'), dot = document.createElement('i'), b = document.createElement('b'); label.className = 'pick color'; input.type = 'radio'; input.name = 'color' + i; input.value = value; input.setAttribute('aria-label', 'Case ' + i + ': ' + word); dot.style.background = shade; b.textContent = word; label.append(input, dot, b); row.append(label); }
+    $('colors').append(row);
   }
   // The order as picked so far: { buy, extra riders, box2, cases, ship, done }.
   function order() {
-    const buy = picked('buy'), box2 = picked('boxes') === '2', extra = riders() - 1, cases = (isBox(buy) ? 1 : 0) + (box2 ? 1 : 0), ship = cases ? picked('ship') : '';
-    const colors = [picked('color1'), picked('color2')].slice(0, cases);
-    return { buy, extra, box2, cases, ship, colors, asked: !!picked('boxes') };
+    const buy = picked('buy'), box2 = picked('boxes') === '2', extra = riders() - 1, cases = casesFor(box2 ? 2 : 1), xcase = cases - included(box2 ? 2 : 1), ship = cases ? picked('ship') : '';
+    const colors = Array.from({ length: cases }, (_, i) => picked('color' + (i + 1)));
+    return { buy, extra, box2, cases, xcase, ship, colors, asked: !!picked('boxes') };
   }
   function draw() {
     const buy = picked('buy'), more = picked('more'), bikes = picked('bikes'), many = more === 'yes', each = shop.cents;
@@ -188,19 +197,24 @@
       const own = buy !== 'kit', [count, title, why] = suggest(many, bikes === 'yes');
       $('suggest').textContent = title; $('why').textContent = why + (own && count === 2 ? ' You already have one.' : '');
       const base = each[buy] + (riders() - 1) * (each.second || 0);
-      $('cost1').textContent = money(base); $('note1').textContent = own ? 'Use the one you have.' : '';
-      $('twoRow').hidden = !each.box2 || full; if (each.box2) $('cost2').textContent = money(base + each.box2);
+      const past = boxes => (casesFor(boxes) - included(boxes)) * (each.xcase || 0);
+      $('cost1').textContent = money(base + past(1)); $('note1').textContent = own ? 'Use the one you have.' : '';
+      $('twoRow').hidden = !each.box2 || full; if (each.box2) $('cost2').textContent = money(base + each.box2 + past(2));
       $('note2').textContent = own ? 'Yours, plus a Dragy Lite and its case.' : '';
       if ($('twoRow').hidden) set('boxes', 1); else if (!picked('boxes')) set('boxes', count);
       if (full && each.box2) $('why').textContent += ' We\'re out of extra boxes right now.';
     }
     const now = order();
-    $('ships').hidden = !now.asked || !now.cases; $('colors').hidden = !now.ship; $('color2').hidden = now.cases < 2;
-    document.querySelector('#color1 legend').textContent = now.cases > 1 ? 'What color cases?' : 'What color case?';
+    $('casesRow').hidden = !ready || !each.xcase || !isBox(buy); $('cases').textContent = now.cases; $('caseNote').textContent = 'One for each bike. ' + (now.xcase ? money(each.xcase) + ' for each extra.' : 'An extra one is ' + money(each.xcase || 0) + '.');
+    $('caseLess').disabled = now.xcase < 1; $('caseAdd').disabled = now.xcase >= MORE;
+    $('ships').hidden = !now.asked || !now.cases; $('colors').hidden = !now.ship;
+    for (let i = 1; i <= PAIRS; i++) { $('color' + i).hidden = i > now.cases; $('color' + i).className = now.cases > 1 ? 'case many1' : 'case'; $('color' + i).firstChild.hidden = now.cases < 2; }
+    document.querySelector('#colors legend').textContent = now.cases > 1 ? 'What color cases?' : 'What color case?';
     $('last').hidden = !now.asked || (now.cases > 0 && !(now.ship && now.colors.every(Boolean)));
     const rows = buy ? [[NAMES[buy], each[buy]]] : [];
     if (now.extra) rows.push([now.extra > 1 ? now.extra + ' extra riders' : 'Extra rider', now.extra * each.second]);
     if (now.box2) rows.push(['Second box and case', each.box2]);
+    if (now.xcase) rows.push([now.xcase > 1 ? now.xcase + ' extra cases' : 'Extra case', now.xcase * each.xcase]);
     if (now.ship === 'mail') rows.push(['Priority Mail', shop.mail.cents]);
     if (now.ship === 'race') rows.push([shop.race.name, 0]);
     rows.push(['Total before sales tax', rows.reduce((all, row) => all + row[1], 0)]);
@@ -208,13 +222,15 @@
     rows.forEach((row, i) => { const p = document.createElement('p'), a = document.createElement('span'), b = document.createElement('span'); a.textContent = row[0]; b.textContent = row[1] ? money(row[1]) : 'Free'; if (i === rows.length - 1) p.className = 'all'; p.append(a, b); $('sum').append(p); });
   }
   // Kept on this phone only while they pay, so backing out of the payment page doesn't lose their answers.
-  const KEEP = 'mtBuy', NAMED = ['buy', 'more', 'bikes', 'boxes', 'ship', 'color1', 'color2'];
-  const keep = () => { try { sessionStorage.setItem(KEEP, JSON.stringify({ ...Object.fromEntries(NAMED.map(name => [name, picked(name)])), riders: $('riders').textContent, email: $('email').value })); } catch {} };
+  const KEEP = 'mtBuy', NAMED = ['buy', 'more', 'bikes', 'boxes', 'ship', ...Array.from({ length: PAIRS }, (_, i) => 'color' + (i + 1))];
+  const keep = () => { try { sessionStorage.setItem(KEEP, JSON.stringify({ ...Object.fromEntries(NAMED.map(name => [name, picked(name)])), riders: $('riders').textContent, cases: wanted, email: $('email').value })); } catch {} };
   function restore() {
-    try { const was = JSON.parse(sessionStorage.getItem(KEEP)); if (!was) return; for (const name of NAMED) if (was[name] && !(name === 'ship' && was.ship === 'race' && !shop.race)) set(name, was[name]); if (/^[2-5]$/.test(was.riders)) $('riders').textContent = was.riders; $('email').value = String(was.email || ''); } catch {}
+    try { const was = JSON.parse(sessionStorage.getItem(KEEP)); if (!was) return; for (const name of NAMED) if (was[name] && !(name === 'ship' && was.ship === 'race' && !shop.race)) set(name, was[name]); if (/^[2-5]$/.test(was.riders)) $('riders').textContent = was.riders; if (/^[1-6]$/.test(was.cases)) wanted = Number(was.cases); $('email').value = String(was.email || ''); } catch {}
   }
-  $('less').addEventListener('click', () => { $('riders').textContent = Math.max(2, riders() - 1); draw(); });
-  $('add').addEventListener('click', () => { $('riders').textContent = Math.min(5, riders() + 1); draw(); });
+  $('caseLess').addEventListener('click', () => { wanted = order().cases - 1; draw(); });
+  $('caseAdd').addEventListener('click', () => { wanted = order().cases + 1; draw(); });
+  $('less').addEventListener('click', () => { wanted = 0; $('riders').textContent = Math.max(2, riders() - 1); draw(); });
+  $('add').addEventListener('click', () => { wanted = 0; $('riders').textContent = Math.min(5, riders() + 1); draw(); });
   // Sold out while the page was open, or before it: the kit can't be picked, and a link to Reserve is right there.
   function soldOut() {
     const row = document.querySelector('.pick[data-buy=kit]'), input = row.querySelector('input');
@@ -242,10 +258,10 @@
   fetch(API + '/api/kit/checkout', { signal: stop.signal }).then(answer => answer.ok ? answer.json() : null).then(sale => { clearTimeout(timer); if (sale && sale.shop && sale.shop.open) show(sale.shop); else reserve(); }).catch(reserve);
   $('form').addEventListener('change', event => {
     // A different answer up top: suggest again. Their own pick of 1 or 2 boxes stays while those answers do.
-    if (['buy', 'more', 'bikes'].includes(event.target.name)) unset('boxes');
+    if (['buy', 'more', 'bikes'].includes(event.target.name)) { unset('boxes'); wanted = 0; }
     said(''); draw();
     // Bring the next question up once this one is answered.
-    const next = { buy: $('ridersQ'), more: $('bikesQ'), bikes: $('answer'), boxes: $('ships').hidden ? $('last') : $('ships'), ship: $('colors'), color1: $('color2').hidden ? $('last') : $('color2'), color2: $('last') }[event.target.name];
+    const next = { buy: $('ridersQ'), more: $('bikesQ'), bikes: $('answer'), boxes: $('ships').hidden ? $('last') : $('ships'), ship: $('colors'), ...Object.fromEntries(Array.from({ length: PAIRS }, (_, i) => ['color' + (i + 1), order().colors.every(Boolean) ? $('last') : $('colors')])) }[event.target.name];
     if (next && !next.hidden) next.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
   });
   $('form').addEventListener('submit', async event => {
@@ -255,7 +271,7 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { said('Add your email first.'); $('email').focus(); return; }
     $('pay').disabled = true; said('Opening the payment page...'); keep();
     let answer = null, body = null;
-    try { answer = await fetch(API + '/api/kit/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ buy: now.buy, email, riders: now.extra, box2: now.box2, ...(now.cases ? { ship: now.ship, colors: now.colors } : {}) }) }); body = await answer.json(); } catch {}
+    try { answer = await fetch(API + '/api/kit/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ buy: now.buy, email, riders: now.extra, box2: now.box2, cases: now.xcase, ...(now.cases ? { ship: now.ship, colors: now.colors } : {}) }) }); body = await answer.json(); } catch {}
     if (answer && answer.ok && body && /^https:\/\/[a-z0-9.-]*stripe\.com\//.test(body.url || '')) { location.href = body.url; return; }
     $('pay').disabled = false;
     if (body && body.result === 'closed') return reserve();
