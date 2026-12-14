@@ -157,7 +157,9 @@
   const NAMES = { kit: 'Starter kit', case: 'Case and a year', year: 'A year for your RaceBox' }, BUYS = Object.keys(NAMES);
   // Links name one thing: ?pick=kit, case, or racebox. back: they came back from the payment page without paying.
   const asked = { racebox: 'year' }[query.get('pick')] || query.get('pick') || query.get('back') || '', back = BUYS.includes(query.get('back'));
-  const reserve = () => { const item = asked === 'year' ? 'racebox' : BUYS.includes(asked) ? asked : ''; location.replace('../reserve/' + (item ? '?pick=' + item : '')); };
+  // Things Reserve has that aren't sold alone here (a printed Second rider code, for one) go there with it picked.
+  const ADDS = ['second', 'box2', 'xcase'];
+  const reserve = () => { const item = asked === 'year' ? 'racebox' : [...BUYS, ...ADDS].includes(asked) ? asked : ''; location.replace('../reserve/' + (item ? '?pick=' + item : '')); };
   let shop = null, full = false;
   const isBox = buy => buy === 'kit' || buy === 'case', riders = () => picked('more') === 'yes' ? Number($('riders').textContent) : 1;
   const set = (name, value) => { const one = document.querySelector('input[name=' + name + '][value="' + value + '"]'); if (one) one.checked = true; }, unset = name => { const one = document.querySelector('input[name=' + name + ']:checked'); if (one) one.checked = false; };
@@ -255,7 +257,7 @@
     if (back) said('No charge was made. Pick up where you left off.');
   }
   const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 8000);
-  fetch(API + '/api/kit/checkout', { signal: stop.signal }).then(answer => answer.ok ? answer.json() : null).then(sale => { clearTimeout(timer); if (sale && sale.shop && sale.shop.open) show(sale.shop); else reserve(); }).catch(reserve);
+  fetch(API + '/api/kit/checkout', { signal: stop.signal }).then(answer => answer.ok ? answer.json() : null).then(sale => { clearTimeout(timer); if (sale && sale.shop && sale.shop.open && !ADDS.includes(asked)) show(sale.shop); else reserve(); }).catch(reserve);
   $('form').addEventListener('change', event => {
     // A different answer up top: suggest again. Their own pick of 1 or 2 boxes stays while those answers do.
     if (['buy', 'more', 'bikes'].includes(event.target.name)) { unset('boxes'); wanted = 0; }
