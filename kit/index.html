@@ -32,6 +32,18 @@
   .pick b { font: 800 22px/1.1 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .02em; }
   .pick .price { font: 800 26px/1 'Barlow Condensed', sans-serif; color: var(--orange); }
   .pick small { grid-column: 1 / -1; color: var(--muted); font-size: 15px; }
+  legend { font: 800 26px/1.1 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .02em; padding: 26px 0 0; margin: 0; }
+  .pick.full { cursor: default; }
+  .pick.full b, .pick.full .price { opacity: .5; }
+  .pick .out { color: #ffb48a; }
+  .two { grid-template-columns: 1fr 1fr; }
+  .two legend { grid-column: 1 / -1; }
+  .pick.color { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 58px; }
+  .pick.color i { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #5a5f66; }
+  .sum { margin: 20px 0 0; border-top: 1px solid var(--line); padding-top: 10px; }
+  .sum p { display: flex; justify-content: space-between; gap: 12px; margin: 4px 0; color: var(--muted); }
+  .sum .all { color: var(--ink); font-weight: 600; font-size: 18px; }
+  fieldset { min-width: 0; }
   label.field { display: grid; gap: 6px; margin: 20px 0 0; font-weight: 600; }
   label.field small { color: var(--muted); font-weight: 400; }
   input[type=email] { width: 100%; font: inherit; color: var(--ink); background: #101113; border: 1px solid var(--line); border-radius: 10px; padding: 14px; min-height: 52px; }
@@ -52,36 +64,47 @@
 <div class="wrap">
   <header><a href="../"><img src="../img/wordmark.png" alt="Moto Tools"></a></header>
 
+  <section id="wait"><p class="lead">One moment...</p></section>
+
   <section id="shop" hidden>
     <h1>Get your kit</h1>
-    <p class="lead">Pick one and pay by card.</p>
     <form id="form" novalidate>
-      <fieldset class="picks" id="picks">
-        <label class="pick" data-product="kit"><input type="radio" name="product" value="kit" checked><b>Starter kit</b><span class="price">$249</span><small>The GPS box, its case and a year of service.</small></label>
-        <label class="pick" data-product="case"><input type="radio" name="product" value="case"><b>Case</b><span class="price">$99</span><small>Already have a Dragy Lite? The case for it and a year of service. The case fits the Dragy Lite only. Have a RaceBox? Pick this one for your year of service.</small></label>
-        <label class="pick" data-product="second"><input type="radio" name="product" value="second"><b>Second rider</b><span class="price">$40</span><small>Another rider in your family, sharing the box you have. A year of service for them.</small></label>
+      <fieldset class="picks" id="buys">
+        <legend>Do you already have a GPS box?</legend>
+        <label class="pick" data-buy="kit"><input type="radio" name="buy" value="kit"><b>No, I need one</b><span class="price"></span><small>Starter kit: the GPS box, its case and a year of service.</small><small class="out" hidden>Sold out right now. <a href="../reserve/?pick=kit">Reserve one from the next batch</a>.</small></label>
+        <label class="pick" data-buy="case"><input type="radio" name="buy" value="case"><b>Yes, a Dragy Lite</b><span class="price"></span><small>The case for it and a year of service.</small></label>
+        <label class="pick" data-buy="year"><input type="radio" name="buy" value="year"><b>Yes, a RaceBox</b><span class="price"></span><small>A year of service. Nothing to ship.</small></label>
       </fieldset>
-      <label class="field">Your email
-        <small>Use the email you sign in to the app with. That is how the payment finds your family.</small>
-        <input type="email" id="email" name="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required>
-      </label>
-      <button class="btn" id="pay" type="submit">Pay by card</button>
+      <fieldset class="picks" id="ships" hidden>
+        <legend>How do you want to get it?</legend>
+        <label class="pick" id="raceRow"><input type="radio" name="ship" value="race"><b id="raceName"></b><span class="price">Free</span><small id="raceWhen"></small><small>We hand it to you and help you set it up.</small></label>
+        <label class="pick"><input type="radio" name="ship" value="mail"><b>Mail it to me</b><span class="price" id="mailPrice"></span><small id="mailWhen"></small><small>You type your address on the payment page.</small></label>
+      </fieldset>
+      <fieldset class="picks two" id="colors" hidden>
+        <legend>What color case?</legend>
+        <label class="pick color"><input type="radio" name="color" value="orange"><i style="background:#F26B1D"></i><b>Orange</b></label>
+        <label class="pick color"><input type="radio" name="color" value="black"><i style="background:#0b0b0c"></i><b>Black</b></label>
+      </fieldset>
+      <div id="last" hidden>
+        <label class="field">Your email
+          <small>Use the one you sign in to the app with, or will. It's how we find your rider's page.</small>
+          <input type="email" id="email" name="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required>
+        </label>
+        <div class="sum" id="sum"></div>
+        <button class="btn" id="pay" type="submit">Pay by card</button>
+      </div>
       <p class="said" id="said" role="status" aria-live="polite"></p>
     </form>
-    <p class="fine">Prices are before sales tax. You pay on Stripe's secure page; Moto Tools never sees your card number.</p>
+    <p class="fine">You pay on Stripe's secure page. Moto Tools never sees your card number.</p>
+    <p class="fine">More than one rider or bike? Email <a href="mailto:hello@mototoolsmx.com">hello@mototoolsmx.com</a> and we'll set it up.</p>
     <p class="fine"><b>Not for you?</b> Tell us within 30 days. Keep the hardware and we'll refund $99. Unopened kits and cases can be returned within 30 days for a full refund.</p>
     <p class="fine">Dragy handles hardware defects. Crashes and lost boxes on the track are not covered.</p>
-    <p class="fine">Questions? <a href="mailto:hello@mototoolsmx.com">hello@mototoolsmx.com</a> · <a href="../support/">Support</a> · <a href="../terms/">Terms</a> · <a href="../privacy/">Privacy</a></p>
-  </section>
-
-  <section id="closed">
-    <h1>Questions?</h1>
-    <p class="lead">Email <a href="mailto:hello@mototoolsmx.com">hello@mototoolsmx.com</a>.</p>
+    <p class="fine"><a href="../support/">Support</a> · <a href="../terms/">Terms</a> · <a href="../privacy/">Privacy</a></p>
   </section>
 
   <section id="thanks" hidden>
     <h1>You're in</h1>
-    <div class="done"><b>Paid. Thank you.</b><span>Stripe emails you the receipt.</span></div>
+    <div class="done"><b>Paid. Thank you.</b><span id="next"></span></div>
     <ol>
       <li><div><b>Get the app.</b><a href="../app/">Get Moto Tools</a> on your phone.</div></li>
       <li><div><b>Sign in with the same email you just paid with.</b>We email you a 6-digit code. No password.</div></li>
@@ -92,45 +115,75 @@
 </div>
 <script>
 (() => {
-  // The app server makes the payment page (Stripe Checkout). On this Mac, for testing only: ?api=http://localhost:PORT.
-  const local = new URLSearchParams(location.search).get('api') || '';
+  // What's for sale, the prices, the race and the mailing dates all come from the app server, set by Kam on the sell
+  // page. Not open, or no answer: this page sends everyone to Reserve. On this Mac, for testing only: ?api=http://localhost:PORT.
+  const query = new URLSearchParams(location.search), local = query.get('api') || '';
   const API = /^http:\/\/(localhost|127\.0\.0\.1):\d{2,5}$/.test(local) ? local : 'https://app.mototoolsmx.com';
-  const $ = id => document.getElementById(id), query = new URLSearchParams(location.search);
-  // Second rider is sold here too, in person at the trailer (Kam, Dec 6).
-  const SOLD = ['kit', 'case', 'second'];
+  const $ = id => document.getElementById(id), picked = name => (document.querySelector('input[name=' + name + ']:checked') || {}).value || '';
+  const money = cents => '$' + (cents % 100 ? (cents / 100).toFixed(2) : cents / 100), said = words => { $('said').textContent = words; };
   if (query.has('paid')) {
-    $('shop').hidden = true; $('closed').hidden = true; $('thanks').hidden = false;
+    $('wait').hidden = true; $('thanks').hidden = false;
+    $('next').textContent = query.get('ship') === 'mail' ? 'We will mail it to the address you typed.' : query.get('ship') === 'race' ? 'We will have it ready for you at the race.' : '';
     return;
   }
-  // Sold in person, not advertised (Kam, Dec 3). To open the shop: OPEN = true, and then only for the trailer's QR code
-  // (mototoolsmx.com/kit/?trailer) and for someone coming back from the payment page. Anyone else sees the email line.
-  const OPEN = false;
-  // While the shop is closed, every visitor and every sell-sheet QR code goes to the reserve page (Kam, Dec 6).
-  if (!OPEN) { location.replace('../reserve/' + (query.get('pick') ? '?pick=' + encodeURIComponent(query.get('pick')) : '')); return; }
-  if (!(query.has('trailer') || SOLD.includes(query.get('back')))) return;
-  $('shop').hidden = false; $('closed').hidden = true;
-  const said = words => { $('said').textContent = words; };
-  // Each QR code on Kam's sell sheet opens this page with its item picked: ?trailer&pick=case (Kam, Dec 6).
-  if (SOLD.includes(query.get('pick'))) document.querySelector('input[value="' + query.get('pick') + '"]').checked = true;
-  if (SOLD.includes(query.get('back'))) { document.querySelector('input[value="' + query.get('back') + '"]').checked = true; said('No charge was made. Pick up where you left off.'); }
-  // Only what can be bought is shown; if card payments are off, say so instead of a button that fails.
-  fetch(API + '/api/kit/checkout').then(answer => answer.ok ? answer.json() : null).then(sale => {
-    if (!sale) return;
-    if (!sale.on || !SOLD.some(one => sale.products.includes(one))) { $('shop').hidden = true; $('closed').hidden = false; return; }
-    for (const pick of document.querySelectorAll('.pick')) pick.hidden = !sale.products.includes(pick.dataset.product);
-    const chosen = document.querySelector('input[name=product]:checked');
-    if (chosen && chosen.closest('.pick').hidden) { const first = document.querySelector('.pick:not([hidden]) input'); if (first) first.checked = true; }
-  }).catch(() => {});
+  const NAMES = { kit: 'Starter kit', case: 'Case and a year', year: 'A year for your RaceBox' }, BUYS = Object.keys(NAMES);
+  // Links name one thing: ?pick=kit, case, or racebox. back: they came back from the payment page without paying.
+  const asked = { racebox: 'year' }[query.get('pick')] || query.get('pick') || query.get('back') || '', back = BUYS.includes(query.get('back'));
+  const reserve = () => { const item = asked === 'year' ? 'racebox' : BUYS.includes(asked) ? asked : ''; location.replace('../reserve/' + (item ? '?pick=' + item : '')); };
+  let shop = null;
+  function draw() {
+    const buy = picked('buy'), boxed = buy === 'kit' || buy === 'case', ship = boxed ? picked('ship') : '', color = picked('color');
+    $('ships').hidden = !boxed; $('colors').hidden = !boxed || !ship; $('last').hidden = !buy || (boxed && !(ship && color));
+    const rows = buy ? [[NAMES[buy], shop.cents[buy]]] : [];
+    if (ship === 'mail') rows.push(['Priority Mail', shop.mail.cents]);
+    if (ship === 'race') rows.push([shop.race.name, 0]);
+    rows.push(['Total before sales tax', rows.reduce((all, row) => all + row[1], 0)]);
+    $('sum').textContent = '';
+    rows.forEach((row, i) => { const p = document.createElement('p'), a = document.createElement('span'), b = document.createElement('span'); a.textContent = row[0]; b.textContent = row[1] ? money(row[1]) : 'Free'; if (i === rows.length - 1) p.className = 'all'; p.append(a, b); $('sum').append(p); });
+  }
+  // Sold out while the page was open, or before it: the kit can't be picked, and a link to Reserve is right there.
+  function soldOut() {
+    const row = document.querySelector('.pick[data-buy=kit]'), input = row.querySelector('input');
+    row.classList.add('full'); row.querySelector('.out').hidden = false; input.checked = false; input.disabled = true; draw();
+  }
+  function show(now) {
+    shop = now;
+    for (const row of document.querySelectorAll('.pick[data-buy]')) { const cents = shop.cents[row.dataset.buy]; row.hidden = !cents; if (cents) row.querySelector('.price').textContent = money(cents); }
+    $('raceRow').hidden = !shop.race;
+    if (shop.race) { $('raceName').textContent = shop.race.name; $('raceWhen').textContent = shop.race.when; }
+    $('mailPrice').textContent = money(shop.mail.cents);
+    $('mailWhen').textContent = shop.mail.goes ? 'Priority Mail. It goes out ' + shop.mail.goes + '.' : 'Priority Mail.' + (shop.mail.by ? ' Order by ' + shop.mail.by + ' and it goes out before our holiday break.' : '');
+    const first = document.querySelector('input[name=buy][value="' + (BUYS.includes(asked) ? asked : '') + '"]');
+    if (first && !first.closest('.pick').hidden) first.checked = true;
+    // Only one way to get it: picked already.
+    if (!shop.race) document.querySelector('input[value=mail]').checked = true;
+    $('wait').hidden = true; $('shop').hidden = false; draw();
+    // Someone back from the payment page may be holding the last kit, so let the server decide when they pay.
+    if (shop.soldOut.includes('kit') && !back) soldOut();
+    if (back) said('No charge was made. Pick up where you left off.');
+  }
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 8000);
+  fetch(API + '/api/kit/checkout', { signal: stop.signal }).then(answer => answer.ok ? answer.json() : null).then(sale => { clearTimeout(timer); if (sale && sale.shop && sale.shop.open) show(sale.shop); else reserve(); }).catch(reserve);
+  $('form').addEventListener('change', event => {
+    said(''); draw();
+    // Bring the next question up once this one is answered.
+    const next = { buy: $('ships').hidden ? $('last') : $('ships'), ship: $('colors'), color: $('last') }[event.target.name];
+    if (next && !next.hidden) next.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+  });
   $('form').addEventListener('submit', async event => {
     event.preventDefault();
-    const email = $('email').value.trim(), product = (document.querySelector('input[name=product]:checked') || {}).value;
+    const email = $('email').value.trim(), buy = picked('buy'), boxed = buy === 'kit' || buy === 'case';
+    if ($('last').hidden || $('pay').disabled) return;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { said('Add your email first.'); $('email').focus(); return; }
     $('pay').disabled = true; said('Opening the payment page...');
     let answer = null, body = null;
-    try { answer = await fetch(API + '/api/kit/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ product, email }) }); body = await answer.json(); } catch {}
+    try { answer = await fetch(API + '/api/kit/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ buy, email, ...(boxed ? { ship: picked('ship'), color: picked('color') } : {}) }) }); body = await answer.json(); } catch {}
     if (answer && answer.ok && body && /^https:\/\/[a-z0-9.-]*stripe\.com\//.test(body.url || '')) { location.href = body.url; return; }
     $('pay').disabled = false;
-    said((body && body.error) || 'That didn\'t go through. Check the connection and try again.');
+    if (body && body.result === 'closed') return reserve();
+    if (body && body.result === 'sold-out') soldOut();
+    if (body && body.result === 'race-closed') { $('raceRow').hidden = true; document.querySelector('input[value=mail]').checked = true; draw(); }
+    said((body && body.error) || 'That didn\'t go through. Nothing was charged. Check the connection and try again.');
   });
   // Back from Stripe with the page kept in memory: the button works again.
   addEventListener('pageshow', () => { $('pay').disabled = false; });
