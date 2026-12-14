@@ -40,6 +40,15 @@
   .two legend { grid-column: 1 / -1; }
   .pick.color { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 58px; }
   .pick.color i { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #5a5f66; }
+  .pick.yes { display: flex; align-items: center; justify-content: center; min-height: 58px; text-align: center; }
+  .many { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-weight: 600; }
+  .many small { display: block; color: var(--muted); font-weight: 400; }
+  .qty { display: flex; align-items: center; gap: 8px; }
+  .qty button { width: 52px; height: 52px; border-radius: 12px; border: 2px solid var(--line); background: var(--panel); color: var(--ink); font: 800 26px/1 'Barlow Condensed', sans-serif; cursor: pointer; }
+  .qty button:disabled { opacity: .35; cursor: default; }
+  .qty output { min-width: 32px; text-align: center; font: 800 28px/1 'Barlow Condensed', sans-serif; }
+  .why { grid-column: 1 / -1; margin: 0 0 4px; }
+  .pick.count { grid-template-columns: 1fr; }
   .sum { margin: 20px 0 0; border-top: 1px solid var(--line); padding-top: 10px; }
   .sum p { display: flex; justify-content: space-between; gap: 12px; margin: 4px 0; color: var(--muted); }
   .sum .all { color: var(--ink); font-weight: 600; font-size: 18px; }
@@ -75,16 +84,38 @@
         <label class="pick" data-buy="case"><input type="radio" name="buy" value="case"><b>Yes, a Dragy Lite</b><span class="price"></span><small>The case for it and a year of service.</small></label>
         <label class="pick" data-buy="year"><input type="radio" name="buy" value="year"><b>Yes, a RaceBox</b><span class="price"></span><small>A year of service. Nothing to ship.</small></label>
       </fieldset>
+      <fieldset class="picks two" id="ridersQ" hidden>
+        <legend>More than one rider?</legend>
+        <label class="pick yes"><input type="radio" name="more" value="no"><b>One rider</b></label>
+        <label class="pick yes"><input type="radio" name="more" value="yes"><b>More</b></label>
+        <div class="many" id="many" hidden><span>How many riders?<small id="riderCost"></small></span><div class="qty"><button type="button" id="less" aria-label="One less rider">&minus;</button><output id="riders" aria-live="polite">2</output><button type="button" id="add" aria-label="One more rider">+</button></div></div>
+      </fieldset>
+      <fieldset class="picks two" id="bikesQ" hidden>
+        <legend id="bikesAsk"></legend>
+        <label class="pick yes"><input type="radio" name="bikes" value="no"><b id="bikeNo"></b></label>
+        <label class="pick yes"><input type="radio" name="bikes" value="yes"><b>Yes</b></label>
+      </fieldset>
+      <fieldset class="picks two" id="answer" hidden>
+        <legend id="suggest"></legend>
+        <p class="why" id="why"></p>
+        <label class="pick count"><input type="radio" name="boxes" value="1"><b>1 box</b><span class="price" id="cost1"></span><small id="note1"></small></label>
+        <label class="pick count" id="twoRow"><input type="radio" name="boxes" value="2"><b>2 boxes</b><span class="price" id="cost2"></span><small id="note2"></small></label>
+      </fieldset>
       <fieldset class="picks" id="ships" hidden>
         <legend>How do you want to get it?</legend>
         <label class="pick" id="raceRow"><input type="radio" name="ship" value="race"><b id="raceName"></b><span class="price">Free</span><small id="raceWhen"></small><small>We hand it to you and help you set it up.</small></label>
         <label class="pick"><input type="radio" name="ship" value="mail"><b>Mail it to me</b><span class="price" id="mailPrice"></span><small id="mailWhen"></small><small>You type your address on the payment page.</small></label>
       </fieldset>
-      <fieldset class="picks two" id="colors" hidden>
-        <legend>What color case?</legend>
-        <label class="pick color"><input type="radio" name="color" value="orange"><i style="background:#F26B1D"></i><b>Orange</b></label>
-        <label class="pick color"><input type="radio" name="color" value="black"><i style="background:#0b0b0c"></i><b>Black</b></label>
-      </fieldset>
+      <div id="colors" hidden>
+        <fieldset class="picks two" id="color1"><legend></legend>
+          <label class="pick color"><input type="radio" name="color1" value="orange"><i style="background:#F26B1D"></i><b>Orange</b></label>
+          <label class="pick color"><input type="radio" name="color1" value="black"><i style="background:#0b0b0c"></i><b>Black</b></label>
+        </fieldset>
+        <fieldset class="picks two" id="color2" hidden><legend>Second case?</legend>
+          <label class="pick color"><input type="radio" name="color2" value="orange"><i style="background:#F26B1D"></i><b>Orange</b></label>
+          <label class="pick color"><input type="radio" name="color2" value="black"><i style="background:#0b0b0c"></i><b>Black</b></label>
+        </fieldset>
+      </div>
       <div id="last" hidden>
         <label class="field">Your email
           <small>Use the one you sign in to the app with, or will. It's how we find your rider's page.</small>
@@ -96,7 +127,7 @@
       <p class="said" id="said" role="status" aria-live="polite"></p>
     </form>
     <p class="fine">You pay on Stripe's secure page. Moto Tools never sees your card number.</p>
-    <p class="fine">More than one rider or bike? Email <a href="mailto:hello@mototoolsmx.com">hello@mototoolsmx.com</a> and we'll set it up.</p>
+    <p class="fine">Need more than two boxes? Email <a href="mailto:hello@mototoolsmx.com">hello@mototoolsmx.com</a> and we'll set it up.</p>
     <p class="fine"><b>Not for you?</b> Tell us within 30 days. Keep the hardware and we'll refund $99. Unopened kits and cases can be returned within 30 days for a full refund.</p>
     <p class="fine">Dragy handles hardware defects. Crashes and lost boxes on the track are not covered.</p>
     <p class="fine"><a href="../support/">Support</a> · <a href="../terms/">Terms</a> · <a href="../privacy/">Privacy</a></p>
@@ -122,6 +153,7 @@
   const $ = id => document.getElementById(id), picked = name => (document.querySelector('input[name=' + name + ']:checked') || {}).value || '';
   const money = cents => '$' + (cents % 100 ? (cents / 100).toFixed(2) : cents / 100), said = words => { $('said').textContent = words; };
   if (query.has('paid')) {
+    try { sessionStorage.removeItem('mtBuy'); } catch {}
     $('wait').hidden = true; $('thanks').hidden = false;
     $('next').textContent = query.get('ship') === 'mail' ? 'We will mail it to the address you typed.' : query.get('ship') === 'race' ? 'We will have it ready for you at the race.' : '';
     return;
@@ -130,21 +162,63 @@
   // Links name one thing: ?pick=kit, case, or racebox. back: they came back from the payment page without paying.
   const asked = { racebox: 'year' }[query.get('pick')] || query.get('pick') || query.get('back') || '', back = BUYS.includes(query.get('back'));
   const reserve = () => { const item = asked === 'year' ? 'racebox' : BUYS.includes(asked) ? asked : ''; location.replace('../reserve/' + (item ? '?pick=' + item : '')); };
-  let shop = null;
+  let shop = null, full = false;
+  const isBox = buy => buy === 'kit' || buy === 'case', riders = () => picked('more') === 'yes' ? Number($('riders').textContent) : 1;
+  const set = (name, value) => { const one = document.querySelector('input[name=' + name + '][value="' + value + '"]'); if (one) one.checked = true; }, unset = name => { const one = document.querySelector('input[name=' + name + ']:checked'); if (one) one.checked = false; };
+  // What we suggest (Kam, Dec 14). Both choices show their price, and either is fine.
+  function suggest(many, bikes) {
+    if (many && bikes) return [2, 'We recommend 2 boxes', 'With more than one rider and more than one bike, one box is a lot of swapping. It can only record one rider at a time.'];
+    if (many) return [2, 'We recommend 2 boxes', 'You can do it with 1. You\'ll be swapping it between motos, and it can only record one rider at a time.'];
+    if (bikes) return [1, 'One box works great', 'Just move it to the bike you\'re riding. Some people like a second box so they never have to swap.'];
+    return [1, 'One box is all you need', 'One rider, one bike. You\'re set.'];
+  }
+  // The order as picked so far: { buy, extra riders, box2, cases, ship, done }.
+  function order() {
+    const buy = picked('buy'), box2 = picked('boxes') === '2', extra = riders() - 1, cases = (isBox(buy) ? 1 : 0) + (box2 ? 1 : 0), ship = cases ? picked('ship') : '';
+    const colors = [picked('color1'), picked('color2')].slice(0, cases);
+    return { buy, extra, box2, cases, ship, colors, asked: !!picked('boxes') };
+  }
   function draw() {
-    const buy = picked('buy'), boxed = buy === 'kit' || buy === 'case', ship = boxed ? picked('ship') : '', color = picked('color');
-    $('ships').hidden = !boxed; $('colors').hidden = !boxed || !ship; $('last').hidden = !buy || (boxed && !(ship && color));
-    const rows = buy ? [[NAMES[buy], shop.cents[buy]]] : [];
-    if (ship === 'mail') rows.push(['Priority Mail', shop.mail.cents]);
-    if (ship === 'race') rows.push([shop.race.name, 0]);
+    const buy = picked('buy'), more = picked('more'), bikes = picked('bikes'), many = more === 'yes', each = shop.cents;
+    $('ridersQ').hidden = !buy; $('many').hidden = !many; $('bikesQ').hidden = !buy || !more;
+    $('bikesAsk').textContent = many ? 'Does any rider have more than one bike?' : 'More than one bike?'; $('bikeNo').textContent = many ? 'One bike each' : 'One bike';
+    $('less').disabled = riders() <= 2; $('add').disabled = riders() >= 5; $('riderCost').textContent = each.second ? money(each.second) + ' a year for each extra rider' : '';
+    const ready = !!(buy && more && bikes); $('answer').hidden = !ready; if (!ready) unset('boxes');
+    if (ready) {
+      const own = buy !== 'kit', [count, title, why] = suggest(many, bikes === 'yes');
+      $('suggest').textContent = title; $('why').textContent = why + (own && count === 2 ? ' You already have one.' : '');
+      const base = each[buy] + (riders() - 1) * (each.second || 0);
+      $('cost1').textContent = money(base); $('note1').textContent = own ? 'Use the one you have.' : '';
+      $('twoRow').hidden = !each.box2 || full; if (each.box2) $('cost2').textContent = money(base + each.box2);
+      $('note2').textContent = own ? 'Yours, plus a Dragy Lite and its case.' : '';
+      if ($('twoRow').hidden) set('boxes', 1); else if (!picked('boxes')) set('boxes', count);
+      if (full && each.box2) $('why').textContent += ' We\'re out of extra boxes right now.';
+    }
+    const now = order();
+    $('ships').hidden = !now.asked || !now.cases; $('colors').hidden = !now.ship; $('color2').hidden = now.cases < 2;
+    document.querySelector('#color1 legend').textContent = now.cases > 1 ? 'What color cases?' : 'What color case?';
+    $('last').hidden = !now.asked || (now.cases > 0 && !(now.ship && now.colors.every(Boolean)));
+    const rows = buy ? [[NAMES[buy], each[buy]]] : [];
+    if (now.extra) rows.push([now.extra > 1 ? now.extra + ' extra riders' : 'Extra rider', now.extra * each.second]);
+    if (now.box2) rows.push(['Second box and case', each.box2]);
+    if (now.ship === 'mail') rows.push(['Priority Mail', shop.mail.cents]);
+    if (now.ship === 'race') rows.push([shop.race.name, 0]);
     rows.push(['Total before sales tax', rows.reduce((all, row) => all + row[1], 0)]);
     $('sum').textContent = '';
     rows.forEach((row, i) => { const p = document.createElement('p'), a = document.createElement('span'), b = document.createElement('span'); a.textContent = row[0]; b.textContent = row[1] ? money(row[1]) : 'Free'; if (i === rows.length - 1) p.className = 'all'; p.append(a, b); $('sum').append(p); });
   }
+  // Kept on this phone only while they pay, so backing out of the payment page doesn't lose their answers.
+  const KEEP = 'mtBuy', NAMED = ['buy', 'more', 'bikes', 'boxes', 'ship', 'color1', 'color2'];
+  const keep = () => { try { sessionStorage.setItem(KEEP, JSON.stringify({ ...Object.fromEntries(NAMED.map(name => [name, picked(name)])), riders: $('riders').textContent, email: $('email').value })); } catch {} };
+  function restore() {
+    try { const was = JSON.parse(sessionStorage.getItem(KEEP)); if (!was) return; for (const name of NAMED) if (was[name] && !(name === 'ship' && was.ship === 'race' && !shop.race)) set(name, was[name]); if (/^[2-5]$/.test(was.riders)) $('riders').textContent = was.riders; $('email').value = String(was.email || ''); } catch {}
+  }
+  $('less').addEventListener('click', () => { $('riders').textContent = Math.max(2, riders() - 1); draw(); });
+  $('add').addEventListener('click', () => { $('riders').textContent = Math.min(5, riders() + 1); draw(); });
   // Sold out while the page was open, or before it: the kit can't be picked, and a link to Reserve is right there.
   function soldOut() {
     const row = document.querySelector('.pick[data-buy=kit]'), input = row.querySelector('input');
-    row.classList.add('full'); row.querySelector('.out').hidden = false; input.checked = false; input.disabled = true; draw();
+    row.classList.add('full'); row.querySelector('.out').hidden = false; input.checked = false; input.disabled = true; full = true; if (picked('boxes') === '2') set('boxes', 1); draw();
   }
   function show(now) {
     shop = now;
@@ -157,31 +231,36 @@
     if (first && !first.closest('.pick').hidden) first.checked = true;
     // Only one way to get it: picked already.
     if (!shop.race) document.querySelector('input[value=mail]').checked = true;
+    if (!shop.cents.second) { set('more', 'no'); $('ridersQ').style.display = 'none'; }
+    if (back) restore();
     $('wait').hidden = true; $('shop').hidden = false; draw();
     // Someone back from the payment page may be holding the last kit, so let the server decide when they pay.
-    if (shop.soldOut.includes('kit') && !back) soldOut();
+    if (shop.soldOut.length && !back) soldOut();
     if (back) said('No charge was made. Pick up where you left off.');
   }
   const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 8000);
   fetch(API + '/api/kit/checkout', { signal: stop.signal }).then(answer => answer.ok ? answer.json() : null).then(sale => { clearTimeout(timer); if (sale && sale.shop && sale.shop.open) show(sale.shop); else reserve(); }).catch(reserve);
   $('form').addEventListener('change', event => {
+    // A different answer up top: suggest again. Their own pick of 1 or 2 boxes stays while those answers do.
+    if (['buy', 'more', 'bikes'].includes(event.target.name)) unset('boxes');
     said(''); draw();
     // Bring the next question up once this one is answered.
-    const next = { buy: $('ships').hidden ? $('last') : $('ships'), ship: $('colors'), color: $('last') }[event.target.name];
+    const next = { buy: $('ridersQ'), more: $('bikesQ'), bikes: $('answer'), boxes: $('ships').hidden ? $('last') : $('ships'), ship: $('colors'), color1: $('color2').hidden ? $('last') : $('color2'), color2: $('last') }[event.target.name];
     if (next && !next.hidden) next.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
   });
   $('form').addEventListener('submit', async event => {
     event.preventDefault();
-    const email = $('email').value.trim(), buy = picked('buy'), boxed = buy === 'kit' || buy === 'case';
+    const email = $('email').value.trim(), now = order();
     if ($('last').hidden || $('pay').disabled) return;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { said('Add your email first.'); $('email').focus(); return; }
-    $('pay').disabled = true; said('Opening the payment page...');
+    $('pay').disabled = true; said('Opening the payment page...'); keep();
     let answer = null, body = null;
-    try { answer = await fetch(API + '/api/kit/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ buy, email, ...(boxed ? { ship: picked('ship'), color: picked('color') } : {}) }) }); body = await answer.json(); } catch {}
+    try { answer = await fetch(API + '/api/kit/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ buy: now.buy, email, riders: now.extra, box2: now.box2, ...(now.cases ? { ship: now.ship, colors: now.colors } : {}) }) }); body = await answer.json(); } catch {}
     if (answer && answer.ok && body && /^https:\/\/[a-z0-9.-]*stripe\.com\//.test(body.url || '')) { location.href = body.url; return; }
     $('pay').disabled = false;
     if (body && body.result === 'closed') return reserve();
     if (body && body.result === 'sold-out') soldOut();
+    if (body && body.result === 'one-left') { full = true; set('boxes', 1); draw(); }
     if (body && body.result === 'race-closed') { $('raceRow').hidden = true; document.querySelector('input[value=mail]').checked = true; draw(); }
     said((body && body.error) || 'That didn\'t go through. Nothing was charged. Check the connection and try again.');
   });
