@@ -59,7 +59,10 @@
   fieldset { min-width: 0; }
   label.field { display: grid; gap: 6px; margin: 20px 0 0; font-weight: 600; }
   label.field small { color: var(--muted); font-weight: 400; }
-  input[type=email] { width: 100%; font: inherit; color: var(--ink); background: #101113; border: 1px solid var(--line); border-radius: 10px; padding: 14px; min-height: 52px; }
+  label.field .opt { color: var(--muted); font-weight: 400; }
+  label.field small.codeSaid { color: var(--good); }
+  label.field small.codeSaid:empty { display: none; }
+  input[type=email], input#code { width: 100%; font: inherit; color: var(--ink); background: #101113; border: 1px solid var(--line); border-radius: 10px; padding: 14px; min-height: 52px; }
   .btn { display: block; width: 100%; text-align: center; text-decoration: none; background: var(--orange); color: #17191C; font: 800 22px 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .04em; padding: 16px 28px; border: 0; border-radius: 12px; min-height: 58px; margin: 18px 0 0; cursor: pointer; }
   .btn[disabled] { opacity: .55; cursor: default; }
   .said { min-height: 24px; margin: 12px 0 0; text-align: center; color: #ffb48a; }
@@ -113,6 +116,11 @@
       </fieldset>
       <fieldset class="picks" id="colors" hidden><legend></legend></fieldset>
       <div id="last" hidden>
+        <label class="field">Friend's code <span class="opt">(optional)</span>
+          <small>Their rider's first name and number, like dane72. Takes $10 off.</small>
+          <input type="text" id="code" name="code" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40">
+          <small class="codeSaid" id="codeSaid" aria-live="polite"></small>
+        </label>
         <label class="field">Your email
           <small>Use the one you sign in to the app with, or will. It's how we find your rider's page.</small>
           <input type="email" id="email" name="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required>
@@ -161,6 +169,21 @@
   const ADDS = ['second', 'box2', 'xcase'];
   const reserve = () => { const item = asked === 'year' ? 'racebox' : [...BUYS, ...ADDS].includes(asked) ? asked : ''; location.replace('../reserve/' + (item ? '?pick=' + item : '')); };
   let shop = null, full = false;
+  // A friend's code: their rider's first name and number (dane72). Filled from ?code= on the link. The server checks it;
+  // a code it doesn't know still lets the sale go through at full price.
+  let code = { typed: '', ok: false, off: 0, rider: '' }, codeTimer = 0;
+  const tidy = typed => String(typed || '').toLowerCase().replace(/\s+/g, '');
+  async function checkCode() {
+    const typed = tidy($('code').value); code = { typed, ok: false, off: 0, rider: '' };
+    if (!typed) { $('codeSaid').textContent = ''; if (shop) draw(); return; }
+    let body = null;
+    try { const answer = await fetch(API + '/api/kit/code?code=' + encodeURIComponent(typed)); body = await answer.json(); } catch {}
+    if (tidy($('code').value) !== typed) return;
+    $('codeSaid').style.color = body && body.ok ? '' : 'var(--muted)';
+    if (body && body.ok) { code = { typed, ok: true, off: Number(body.offCents) || 0, rider: String(body.rider || '') }; $('codeSaid').textContent = (code.rider ? code.rider + "'s code" : 'Code works') + (code.off ? ': ' + money(code.off) + ' off.' : '.'); }
+    else $('codeSaid').textContent = (body && body.message) || "We don't know that code. You can still buy at the full price.";
+    if (shop) draw();
+  }
   const isBox = buy => buy === 'kit' || buy === 'case', riders = () => picked('more') === 'yes' ? Number($('riders').textContent) : 1;
   const set = (name, value) => { const one = document.querySelector('input[name=' + name + '][value="' + value + '"]'); if (one) one.checked = true; }, unset = name => { const one = document.querySelector('input[name=' + name + ']:checked'); if (one) one.checked = false; };
   // What we suggest (Kam, Dec 14). Both choices show their price, and either is fine. A case stays on each bike.
@@ -219,16 +242,18 @@
     if (now.xcase) rows.push([now.xcase > 1 ? now.xcase + ' extra cases' : 'Extra case', now.xcase * each.xcase]);
     if (now.ship === 'mail') rows.push(['Priority Mail', shop.mail.cents]);
     if (now.ship === 'race') rows.push([shop.race.name, 0]);
-    rows.push(['Total before sales tax', rows.reduce((all, row) => all + row[1], 0)]);
+    if (code.ok && code.off && buy) rows.push([(code.rider ? code.rider + "'s code" : 'Friend\'s code'), -code.off]);
+    rows.push(['Total before sales tax', Math.max(0, rows.reduce((all, row) => all + row[1], 0))]);
     $('sum').textContent = '';
-    rows.forEach((row, i) => { const p = document.createElement('p'), a = document.createElement('span'), b = document.createElement('span'); a.textContent = row[0]; b.textContent = row[1] ? money(row[1]) : 'Free'; if (i === rows.length - 1) p.className = 'all'; p.append(a, b); $('sum').append(p); });
+    rows.forEach((row, i) => { const p = document.createElement('p'), a = document.createElement('span'), b = document.createElement('span'); a.textContent = row[0]; b.textContent = row[1] < 0 ? '-' + money(-row[1]) : row[1] ? money(row[1]) : 'Free'; if (i === rows.length - 1) p.className = 'all'; p.append(a, b); $('sum').append(p); });
   }
   // Kept on this phone only while they pay, so backing out of the payment page doesn't lose their answers.
   const KEEP = 'mtBuy', NAMED = ['buy', 'more', 'bikes', 'boxes', 'ship', ...Array.from({ length: PAIRS }, (_, i) => 'color' + (i + 1))];
-  const keep = () => { try { sessionStorage.setItem(KEEP, JSON.stringify({ ...Object.fromEntries(NAMED.map(name => [name, picked(name)])), riders: $('riders').textContent, cases: wanted, email: $('email').value })); } catch {} };
+  const keep = () => { try { sessionStorage.setItem(KEEP, JSON.stringify({ ...Object.fromEntries(NAMED.map(name => [name, picked(name)])), riders: $('riders').textContent, cases: wanted, email: $('email').value, code: $('code').value })); } catch {} };
   function restore() {
-    try { const was = JSON.parse(sessionStorage.getItem(KEEP)); if (!was) return; for (const name of NAMED) if (was[name] && !(name === 'ship' && was.ship === 'race' && !shop.race)) set(name, was[name]); if (/^[2-5]$/.test(was.riders)) $('riders').textContent = was.riders; if (/^[1-6]$/.test(was.cases)) wanted = Number(was.cases); $('email').value = String(was.email || ''); } catch {}
+    try { const was = JSON.parse(sessionStorage.getItem(KEEP)); if (!was) return; for (const name of NAMED) if (was[name] && !(name === 'ship' && was.ship === 'race' && !shop.race)) set(name, was[name]); if (/^[2-5]$/.test(was.riders)) $('riders').textContent = was.riders; if (/^[1-6]$/.test(was.cases)) wanted = Number(was.cases); $('email').value = String(was.email || ''); if (was.code && !$('code').value) $('code').value = String(was.code).slice(0, 40); } catch {}
   }
+  $('code').addEventListener('input', () => { clearTimeout(codeTimer); codeTimer = setTimeout(checkCode, 400); });
   $('caseLess').addEventListener('click', () => { wanted = order().cases - 1; draw(); });
   $('caseAdd').addEventListener('click', () => { wanted = order().cases + 1; draw(); });
   $('less').addEventListener('click', () => { wanted = 0; $('riders').textContent = Math.max(2, riders() - 1); draw(); });
@@ -251,6 +276,8 @@
     if (!shop.race) document.querySelector('input[value=mail]').checked = true;
     if (!shop.cents.second) { set('more', 'no'); $('ridersQ').style.display = 'none'; }
     if (back) restore();
+    if (!$('code').value && query.get('code')) $('code').value = String(query.get('code')).slice(0, 40);
+    if ($('code').value) checkCode();
     $('wait').hidden = true; $('shop').hidden = false; draw();
     // Someone back from the payment page may be holding the last kit, so let the server decide when they pay.
     if (shop.soldOut.length && !back) soldOut();
@@ -273,7 +300,7 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { said('Add your email first.'); $('email').focus(); return; }
     $('pay').disabled = true; said('Opening the payment page...'); keep();
     let answer = null, body = null;
-    try { answer = await fetch(API + '/api/kit/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ buy: now.buy, email, riders: now.extra, box2: now.box2, cases: now.xcase, ...(now.cases ? { ship: now.ship, colors: now.colors } : {}) }) }); body = await answer.json(); } catch {}
+    try { answer = await fetch(API + '/api/kit/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ buy: now.buy, email, riders: now.extra, box2: now.box2, cases: now.xcase, ...(tidy($('code').value) ? { code: tidy($('code').value) } : {}), ...(now.cases ? { ship: now.ship, colors: now.colors } : {}) }) }); body = await answer.json(); } catch {}
     if (answer && answer.ok && body && /^https:\/\/[a-z0-9.-]*stripe\.com\//.test(body.url || '')) { location.href = body.url; return; }
     $('pay').disabled = false;
     if (body && body.result === 'closed') return reserve();
