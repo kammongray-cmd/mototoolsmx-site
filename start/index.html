@@ -133,7 +133,7 @@
   <header>
     <a href="../"><img src="../img/wordmark.png" alt="Moto Tools"></a>
     <h1 id="title">Set up your rider</h1>
-    <p class="sub" id="sub">About 4 minutes. Tell us who's riding and we'll build their page, then email you how to get started. The app is free during testing.</p>
+    <p class="sub" id="sub">About 4 minutes. Tell us who's riding and we'll build their page, then email you how to get started.</p>
     <ol class="steps" id="steps"><li><b>1</b>You fill this out</li><li><b>2</b>We build the page</li><li><b>3</b>We email you</li></ol>
   </header>
 
@@ -167,7 +167,7 @@
 
     <fieldset id="shipBox">
       <legend>Shipping address</legend>
-      <p class="ship-why">Optional. The case holds the GPS box on the bike. It's free for our test group, and this is where we mail it. Only we see it.</p>
+      <p class="ship-why">Optional. Where we mail anything we send you, like a case for the GPS box. Only we see it.</p>
       <label>Street<input type="text" name="street" autocomplete="street-address" maxlength="80"></label>
       <label>City<input type="text" name="city" autocomplete="address-level2" maxlength="40"></label>
       <div class="pair">
@@ -217,7 +217,7 @@
   <section class="sent" id="made" hidden tabindex="-1">
     <div class="check" aria-hidden="true">✓</div>
     <h2 id="madeLine"></h2>
-    <a class="btn" href="https://testflight.apple.com/join/YKswYPvx">Get the app</a>
+    <a class="btn" href="https://apps.apple.com/us/app/id6830864880">Get the app</a>
     <p class="sub">Open the app and sign in with <b class="email" id="madeEmail"></b>.</p>
     <!-- Kam, Nov 21: an Android family uses Chrome. The first sync off the box is done with us in the pit. -->
     <p class="sub" id="madeAndroid" hidden><b style="color:var(--ink)">On Android?</b> Open <a href="https://app.mototoolsmx.com">app.mototoolsmx.com</a> in Chrome and sign in with the same email. You get rides off the box right there.</p>
@@ -232,7 +232,7 @@
     <p class="sub" id="heldLine">Show this screen to us in our pit.</p>
     <!-- Kam, Nov 27 at Mesquite: families walked off before he tapped Connect and never saw the app link. Give it now. -->
     <div id="heldApp">
-      <a class="btn" href="https://testflight.apple.com/join/YKswYPvx">Get the app</a>
+      <a class="btn" href="https://apps.apple.com/us/app/id6830864880">Get the app</a>
       <p class="sub">Install it now. We'll approve you in the pit, then open Moto Tools and sign in with <b class="email" id="heldEmail"></b>.</p>
     </div>
     <p class="sub" id="heldAndroid" hidden><b style="color:var(--ink)">On Android?</b> Once we approve you, open <a href="https://app.mototoolsmx.com">app.mototoolsmx.com</a> in Chrome and sign in with <b class="email" id="heldEmail2"></b>.</p>
@@ -301,14 +301,14 @@
     document.getElementById('selfSwitch').hidden = false;
     document.getElementById('sub').hidden = true;
     document.getElementById('steps').innerHTML = '<li><b>1</b>You fill this out</li><li><b>2</b>Get the app</li><li><b>3</b>Sign in with your email</li>';
-    // Fresh-eyes review, Nov 20 (Kam's calls, Nov 21): say where this is and that it's free, don't ask a pit family
+    // Fresh-eyes review, Nov 20 (Kam's calls, Nov 21; testing wording dropped Dec 14): say where this is, don't ask a pit family
     // for a shipping address, and let them say they want to buy a box this weekend.
     // The dates drop off by themselves once the race is over (Thanksgiving MX at Mesquite, Nov 25 to 28).
     var events = { mesquite: { name: 'Mesquite MX', when: 'November 25 to 28', until: '2026-11-29' } }, at = events[pitEvent], place = at && at.name;
     var onNow = at && Date.now() < Date.parse(at.until + 'T00:00:00-07:00');
     var note = document.createElement('p'); note.className = 'pit-note';
     if (onNow) { var when = document.createElement('b'); when.textContent = place + ' · ' + at.when; note.appendChild(when); }
-    note.appendChild(document.createTextNode("Free during testing. Need a GPS box? Find us in the pit, or bring your own."));
+    note.appendChild(document.createTextNode("Need a GPS box? Find us in the pit, or bring your own."));
     document.getElementById('sub').after(note);
     document.getElementById('shipBox').hidden = true;
     document.getElementById('boxHint').textContent = "No box yet is fine. We'll have them in the pit. Have your own? Bring it and we'll get it connected.";
@@ -435,7 +435,7 @@
   var WORDS = {
     title: ['Set up your rider', 'Set up your page'],
     sub: pitEvent ? ['', '']
-      : ["About 4 minutes. Tell us who's riding and we'll build their page, then email you how to get started. The app is free during testing.", "About 4 minutes. Tell us about you and your bike and we'll build your page, then email you how to get started. The app is free during testing."],
+      : ["About 4 minutes. Tell us who's riding and we'll build their page, then email you how to get started.", "About 4 minutes. Tell us about you and your bike and we'll build your page, then email you how to get started."],
     email2Label: ["Another parent's email", 'Another email'],
     email2Hint: ['Optional. They can sign in too.', 'Optional. Someone else who can sign in too.'],
     ridersLegend: ['Your rider', 'You and your bike'],

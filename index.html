@@ -7,7 +7,7 @@
 <meta name="description" content="Every day, every lap, every turn, and whether it got better since last week. GPS practice tracking for motocross riders, parents and trainers.">
 <meta property="og:title" content="Moto Tools">
 <meta property="og:description" content="Race day, practice day, every day. GPS lap tracking for moto families.">
-<meta property="og:image" content="https://mototoolsmx.com/img/share-wordmark.png">
+<meta property="og:image" content="https://mototoolsmx.com/img/share-raceday.jpg">
 <meta property="og:url" content="https://mototoolsmx.com/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
@@ -129,6 +129,17 @@
   .mailfall b { user-select: all; -webkit-user-select: all; }
   .mailfall pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 400 14px/1.5 Barlow, system-ui, sans-serif; color: var(--muted); }
   .mailfall button { justify-self: start; border: 0; cursor: pointer; font-size: 16px; padding: 10px 18px; }
+  .price-line { margin: 14px 0 0; color: var(--ink); font-size: 17px; }
+  .pickup { margin: 18px auto 0; max-width: 560px; padding: 12px 16px; border: 2px solid var(--orange); border-radius: 12px; color: var(--ink); font-size: 17px; }
+  .pickup b { color: var(--orange); font-weight: 700; }
+  .pickup[hidden] { display: none; }
+  .store { margin: 14px 0 0; color: var(--muted); font-size: 15px; }
+  .store a { color: var(--ink); }
+  .faq { padding: 8px 0 64px; max-width: 720px; margin: 0 auto; }
+  .faq h2 { font-size: 28px; font-weight: 800; text-transform: uppercase; text-align: center; margin-bottom: 20px; }
+  .faq details { border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin-bottom: 12px; background: var(--panel, #1b1d20); }
+  .faq summary { cursor: pointer; font-weight: 600; color: var(--ink); font-size: 18px; }
+  .faq details p { margin: 10px 0 0; color: var(--muted); }
   @media (max-width: 760px) {
     .lede { font-size: 28px; }
     header { padding-top: 32px; }
@@ -151,6 +162,9 @@
       <p class="lede">Every day. Every lap. Every turn. <em>And whether it got better since last week.</em></p>
       <p class="sub">A small GPS box on the bike records every moto. Afterwards you see exactly what happened on the track, measured, not guessed.</p>
       <p class="cta"><a class="btn" href="/kit/">Buy now</a></p>
+      <p class="price-line">Starter kit $249: the GPS box, its case and a year of service.</p>
+      <p class="pickup" id="pickup"><b>Mesquite New Year's race, Jan 1 and 2.</b> Buy now, pick yours up in our pit, and we'll help you set it up.</p>
+      <p class="store"><a href="https://apps.apple.com/us/app/id6830864880">Get the iPhone app in the App Store</a> · On Android, use Chrome</p>
     </header>
 
     <section class="show">
@@ -190,7 +204,7 @@
       <div class="post-grid">
         <figure><video src="img/hestin-gate.mp4" poster="img/hestin-gate-poster.jpg" width="540" height="960" autoplay muted loop playsinline preload="metadata" aria-label="Hestin #35 off the gate at Mesquite with his plate, speed and track map on the video"></video><figcaption><b>A video, ready to post.</b> Lap times and speed from the GPS box, on top of the phone video.</figcaption></figure>
         <figure><img src="img/dannyn-post-photo.jpg" alt="A photo of Dannyn #44 over the finish jump at Mesquite with his plate, lap timer, 43 mph and the track map on it" width="720" height="900" loading="lazy"><figcaption><b>Photos too.</b> A photo gets the stats from the second it was taken.</figcaption></figure>
-        <figure><span class="soon">In the iPhone app beta</span><img src="img/editor-v3.jpg" alt="The video maker on an iPhone: Dane #72 over a jump with his plate, lap time and speed on the video, a filmstrip to trim it, and four looks: Broadcast, Factory, Clean and Classic" width="600" height="1230" loading="lazy"><figcaption><b>Pick a look, make the video.</b> Four looks, trim it, slow it down, and it's ready to post.</figcaption></figure>
+        <figure><span class="soon">In the iPhone app</span><img src="img/editor-v3.jpg" alt="The video maker on an iPhone: Dane #72 over a jump with his plate, lap time and speed on the video, a filmstrip to trim it, and four looks: Broadcast, Factory, Clean and Classic" width="600" height="1230" loading="lazy"><figcaption><b>Pick a look, make the video.</b> Four looks, trim it, slow it down, and it's ready to post.</figcaption></figure>
       </div>
     </section>
 
@@ -203,6 +217,15 @@
       </div>
     </section>
 
+    <section class="faq" id="questions">
+      <h2>Questions</h2>
+      <details><summary>Already have a Dragy Lite or a RaceBox?</summary><p>Use it. With a Dragy Lite you get our case for it and a year of service, $109. With a RaceBox you get a year of service, $99. No box yet? The starter kit has everything, $249.</p></details>
+      <details><summary>Two bikes?</summary><p>One box works. Keep a case on each bike and move the box to the one you're riding. Each extra case is $10. Or get a second box and case for $150 and never swap.</p></details>
+      <details><summary>Two riders?</summary><p>They can share a box. Each extra rider is $40 for the year and gets their own page.</p></details>
+      <details><summary>On Android?</summary><p>There's no Android app yet. Open app.mototoolsmx.com in Chrome and sign in with your email. It does the same things.</p></details>
+      <details><summary>What if we don't like it?</summary><p>Tell us within 30 days and we'll refund the full price. Keep the hardware.</p></details>
+    </section>
+
     <section class="join" id="join">
       <h2>We're ready</h2>
       <p>Answer a few quick questions and see what you need. Pick how you get it, then pay by card.</p>
@@ -212,11 +235,15 @@
         <div class="card"><h3>Have a RaceBox? · $99</h3><p>A year of service. Questions? <a href="mailto:hello@mototoolsmx.com">Message us</a>.</p></div>
       </div>
       <a class="btn" href="/kit/">Buy now</a>
-      <p class="fine">30-day money-back guarantee. See us for details.</p>
+      <p class="fine">Not for you? Tell us within 30 days and we'll refund the full price. Keep the hardware.</p>
       <p>Run a training program, camp or track? Ask about a pilot for your riders.</p>
       <a class="btn ghost" href="mailto:hello@mototoolsmx.com">hello@mototoolsmx.com</a><a class="btn ghost" href="https://www.instagram.com/mototools.mx/">@mototools.mx</a>
     </section>
 
+    <script>
+      // Race pickup closes Dec 31 on the server too (Kam, Dec 14). The line hides itself after that.
+      if (Date.now() >= Date.parse('2027-01-01T00:00:00-07:00')) document.getElementById('pickup').hidden = true;
+    </script>
     <footer>© 2026 Moto Tools · <a href="/support/">Support</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · Map tiles © OpenStreetMap contributors</footer>
   </div>
 </body>
