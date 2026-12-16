@@ -180,7 +180,7 @@
   const asked = { racebox: 'year' }[query.get('pick')] || query.get('pick') || query.get('back') || '', back = BUYS.includes(query.get('back'));
   // Things Reserve has that aren't sold alone here (a printed Second rider code, for one) go there with it picked.
   const ADDS = ['second', 'box2', 'xcase'];
-  const reserve = () => { const item = asked === 'year' ? 'racebox' : [...BUYS, ...ADDS].includes(asked) ? asked : ''; location.replace('../reserve/' + (item ? '?pick=' + item : '')); };
+  const reserve = () => { const item = asked === 'year' ? 'racebox' : [...BUYS, ...ADDS].includes(asked) ? asked : ''; const go = new URLSearchParams(), friend = tidy($('code').value || query.get('code')); if (item) go.set('pick', item); if (friend) go.set('code', friend); location.replace('../reserve/' + (go.size ? '?' + go : '')); };
   let shop = null, full = false;
   // A friend's code: their rider's first name and number (dane72). Filled from ?code= on the link. The server checks it;
   // a code it doesn't know still lets the sale go through at full price.
@@ -299,8 +299,9 @@
     if (shop.soldOut.length && !back) soldOut();
     if (back) said('No charge was made. Pick up where you left off.');
   }
-  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 8000);
-  fetch(API + '/api/kit/checkout', { signal: stop.signal }).then(answer => answer.ok ? answer.json() : null).then(sale => { clearTimeout(timer); if (sale && sale.shop && sale.shop.open && !ADDS.includes(asked)) show(sale.shop); else reserve(); }).catch(reserve);
+  // A slow answer gets a second try before anyone is sent to Reserve.
+  const prices = async () => { const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 8000); try { const answer = await fetch(API + '/api/kit/checkout', { signal: stop.signal }); return answer.ok ? await answer.json() : null; } catch { return null; } finally { clearTimeout(timer); } };
+  (async () => { const sale = await prices() || await prices(); if (sale && sale.shop && sale.shop.open && !ADDS.includes(asked)) show(sale.shop); else reserve(); })();
   $('form').addEventListener('change', event => {
     // A different answer up top: suggest again. Their own pick of 1 or 2 boxes stays while those answers do.
     if (['buy', 'more', 'bikes'].includes(event.target.name)) { unset('boxes'); wanted = 0; }
@@ -328,6 +329,10 @@
   // Back from Stripe with the page kept in memory: the button works again.
   addEventListener('pageshow', () => { $('pay').disabled = false; });
 })();
+</script>
+<script>
+  // Counts page loads only: one word, no cookie, nothing about who it is. It can fail without hurting the page.
+  try { if (/^(www\.)?mototoolsmx\.com$/.test(location.hostname)) navigator.sendBeacon('https://app.mototoolsmx.com/api/count', 'kit'); } catch {}
 </script>
 </body>
 </html>

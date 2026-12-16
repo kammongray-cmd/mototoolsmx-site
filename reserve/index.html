@@ -124,6 +124,7 @@
     <label class="field">Your cell<small>Optional. In case we can't reach you by email.</small><input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel"></label>
     <label class="field">Your email<small>The one you'll sign in to the app with. We set your page up with it.</small><input type="email" id="email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required></label>
     <label class="field">Who sent you?<small>Optional. A friend, a mechanic, a team.</small><input type="text" id="from" name="from" maxlength="60"></label>
+    <p class="fine" id="friend" hidden></p>
     <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
     <button class="btn" type="submit" id="send">Reserve mine</button>
     <p class="said" id="said" role="status" aria-live="polite"></p>
@@ -184,6 +185,9 @@
   // A link can also say who sent them: ?from=Slapshot. Plain text only, and they can still change it.
   const sentBy = (new URLSearchParams(location.search).get('from') || '').replace(/\s+/g, ' ').trim().slice(0, 60);
   if (sentBy) $('from').value = sentBy;
+  // A friend's code carried over from the order page. The server checks it and keeps it on the reservation.
+  const friend = (new URLSearchParams(location.search).get('code') || '').toLowerCase().replace(/\s+/g, '').slice(0, 40);
+  if (friend) { $('friend').textContent = 'Friend\'s code: ' + friend + '. We\'ll check it when you reserve.'; $('friend').hidden = false; }
   const SAVE = 'https://app.mototoolsmx.com/api/reserve';
   // Boxes can run out. The server says boxesOpen: false when they have; anything else means open.
   const FULL = 'Box reservations are full right now. Questions? Email hello@mototoolsmx.com.';
@@ -210,17 +214,18 @@
     if (!name) { $('said').textContent = 'Add your name first.'; $('name').focus(); return; }
     if (!/^\S+@\S+\.\S+$/.test($('email').value.trim())) { $('said').textContent = 'Add your email, so we can send you the details.'; $('email').focus(); return; }
     const shade = colorLine();
-    const body = ['Moto Tools reservation:', ...lines, ...(shade ? [shade] : []), 'Total: $' + total + ' before tax', '', 'Name: ' + name, 'Rider: ' + $('rider').value.trim(), 'Cell: ' + $('phone').value.trim(), 'Email: ' + $('email').value.trim(), 'Sent by: ' + $('from').value.trim()].join('\r\n');
+    const body = ['Moto Tools reservation:', ...lines, ...(shade ? [shade] : []), 'Total: $' + total + ' before tax', '', 'Name: ' + name, 'Rider: ' + $('rider').value.trim(), 'Cell: ' + $('phone').value.trim(), 'Email: ' + $('email').value.trim(), 'Sent by: ' + $('from').value.trim(), ...(friend ? ['Friend code: ' + friend] : [])].join('\r\n');
     // Save it on our server first. If that can't happen (offline, server down), fall back to an email they send.
     const button = $('send'); button.disabled = true; button.textContent = 'Saving...'; $('said').textContent = '';
     try {
       const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 10000);
       const answer = await fetch(SAVE, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, signal: stop.signal, body: JSON.stringify({
-        name, rider: $('rider').value.trim(), phone: $('phone').value.trim(), email: $('email').value.trim(), from: $('from').value.trim(), website: $('website').value,
+        name, rider: $('rider').value.trim(), phone: $('phone').value.trim(), email: $('email').value.trim(), from: $('from').value.trim(), website: $('website').value, ...(friend ? { code: friend } : {}),
         items: rows.filter(count).map(row => ({ item: row.dataset.item, qty: count(row) })), ...colorPick() }) });
       clearTimeout(timer);
       if (answer.status === 202) {
         $('donetext').textContent = lines.map(line => line.replace(/, \$\d+ each$/, '')).join('\n') + (shade ? '\n' + shade : '') + '\nTotal: $' + total + ' before tax';
+        const saved = friend ? await answer.json().catch(() => ({})) : {}; if (saved.code && saved.code.message) $('donetext').textContent += '\n' + saved.code.message;
         $('form').hidden = true; $('fall').hidden = true; $('done').hidden = false; $('done').scrollIntoView({ block: 'center' }); return;
       }
       if (answer.status === 409) {
@@ -243,6 +248,10 @@
     if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => {});
   });
 })();
+</script>
+<script>
+  // Counts page loads only: one word, no cookie, nothing about who it is. It can fail without hurting the page.
+  try { if (/^(www\.)?mototoolsmx\.com$/.test(location.hostname)) navigator.sendBeacon('https://app.mototoolsmx.com/api/count', 'reserve'); } catch {}
 </script>
 </body>
 </html>

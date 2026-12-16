@@ -260,5 +260,9 @@
     </script>
     <footer>© 2026 Moto Tools, a brand of Grayco Tools LLC · <a href="/support/">Support</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · Map tiles © OpenStreetMap contributors</footer>
   </div>
+<script>
+  // Counts page loads only: one word, no cookie, nothing about who it is. It can fail without hurting the page.
+  try { if (/^(www\.)?mototoolsmx\.com$/.test(location.hostname)) navigator.sendBeacon('https://app.mototoolsmx.com/api/count', 'home'); } catch {}
+</script>
 </body>
 </html>

@@ -631,5 +631,9 @@
   else if (before && before.result === 'held' && before.ticket) held(before.ticket, before.typed, { email: before.email, phoneKind: before.phoneKind, parent: before.parent || '', self: before.self });
 })();
 </script>
+<script>
+  // Counts page loads only: one word, no cookie, nothing about who it is. It can fail without hurting the page.
+  try { if (/^(www\.)?mototoolsmx\.com$/.test(location.hostname)) navigator.sendBeacon('https://app.mototoolsmx.com/api/count', 'start'); } catch {}
+</script>
 </body>
 </html>
