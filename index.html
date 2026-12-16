@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  /* Text sizes come from one scale shared with the rider page: 12, 14, 16, 20, 28, 40 (UI review, Kam Nov 21). */
+  /* Text sizes come from one scale shared with the rider page: 12, 14, 16, 20, 28, 40. */
   :root {
     --orange: #F26B1D;
     --ink: #F5F3EE;
@@ -40,7 +40,7 @@
   header img { width: 100%; max-width: 380px; height: auto; }
   .lede {
     font: 600 40px/1.15 'Barlow Condensed', sans-serif;
-    max-width: 720px; margin: 28px auto 12px; text-wrap: balance;
+    max-width: 720px; margin: 28px auto 12px; text-wrap: balance; letter-spacing: 0;
   }
   .lede em { font-style: normal; color: var(--orange); }
   .sub { color: var(--muted); max-width: 600px; margin: 0 auto; }
@@ -130,6 +130,9 @@
   .mailfall pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 400 14px/1.5 Barlow, system-ui, sans-serif; color: var(--muted); }
   .mailfall button { justify-self: start; border: 0; cursor: pointer; font-size: 16px; padding: 10px 18px; }
   .price-line { margin: 14px 0 0; color: var(--ink); font-size: 17px; }
+  .promise { margin: 8px 0 0; color: var(--ink); font-size: 16px; }
+  .peek { margin: 12px 0 0; }
+  .mid { text-align: center; margin: 36px 0 0; }
   .pickup { margin: 18px auto 0; max-width: 560px; padding: 12px 16px; border: 2px solid var(--orange); border-radius: 12px; color: var(--ink); font-size: 17px; }
   .pickup b { color: var(--orange); font-weight: 700; }
   .pickup[hidden] { display: none; }
@@ -140,6 +143,10 @@
   .faq details { border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin-bottom: 12px; background: var(--panel, #1b1d20); }
   .faq summary { cursor: pointer; font-weight: 600; color: var(--ink); font-size: 18px; }
   .faq details p { margin: 10px 0 0; color: var(--muted); }
+  @media (max-width: 940px) {
+    .show { grid-template-columns: 1fr; gap: 32px; }
+    .shot { max-width: 560px; margin: 0 auto; }
+  }
   @media (max-width: 760px) {
     .lede { font-size: 28px; }
     header { padding-top: 32px; }
@@ -159,11 +166,13 @@
   <div class="wrap">
     <header>
       <img src="img/wordmark.png" alt="Moto Tools" width="571" height="294">
-      <p class="lede">Every day. Every lap. Every turn. <em>And whether it got better since last week.</em></p>
+      <h1 class="lede">Every day. Every lap. Every turn. <em>And whether it got better since last week.</em></h1>
       <p class="sub">A small GPS box on the bike records every moto. Afterwards you see exactly what happened on the track, measured, not guessed.</p>
       <p class="cta"><a class="btn" href="/kit/">Buy now</a></p>
-      <p class="price-line">Starter kit $249: the GPS box, its case and a year of service.</p>
-      <p class="pickup" id="pickup"><b>Mesquite New Year's race, Jan 1 and 2.</b> Buy now, pick yours up in our pit, and we'll help you set it up.</p>
+      <p class="price-line">Starter kit $249: the GPS box, its case and 13 months of service. After that it's $99 a year, and we email you first.</p>
+      <p class="promise">Not for you? Tell us within 30 days and we'll refund the kit price. Keep the hardware.</p>
+      <p class="peek"><a href="#raceday">See a real race day first</a></p>
+      <p class="pickup" id="pickup"><b>Racing New Year's at Mesquite?</b> Buy now, pick yours up in our pit Friday night, Jan 1 or Saturday morning, Jan 2, and we'll help you set it up.</p>
       <p class="store"><a href="https://apps.apple.com/us/app/id6830864880">Get the iPhone app in the App Store</a> · On Android, use Chrome</p>
     </header>
 
@@ -172,27 +181,28 @@
       <ul class="points">
         <li><h3>Laps and turns</h3><p>Lap times, plus the speed coming out of every turn, on a map of the track.</p></li>
         <li><h3>Top speed</h3><p>How fast on the straights, lap after lap.</p></li>
-        <li><h3>Week to week</h3><p>The same turns on the same track, timed the same way every night, so you can see which corners got quicker and which didn't.</p></li>
+        <li><h3>Week to week</h3><p>The same turns on the same track, timed the same way every time, so you can see which corners got quicker and which didn't.</p></li>
         <li><h3>One thing to work on</h3><p>Not a wall of numbers. The turn worth practicing next, and next week's proof.</p></li>
       </ul>
     </section>
 
-    <section class="gallery">
+    <section class="gallery" id="raceday">
       <h2>From a real race day</h2>
-      <p>Dannyn #44 at Mesquite MX, Nov 7. Everything below came off the GPS box on his bike, and his laps lined up with the official results to within 0.1 s.</p>
+      <p>Dannyn #44 at Mesquite MX, Nov 7. The laps, turns and starts below came off the GPS box on his bike. His laps lined up with the official results to within 0.1 s.</p>
       <div class="shots">
         <figure><img src="img/dannyn-results.jpg" alt="Dannyn #44: 1st in 250 B, and the 3 fastest laps of the day" width="720" height="900" loading="lazy"><figcaption><b>The day at a glance.</b> 1st in 250 B and the 3 fastest laps of the day.</figcaption></figure>
         <figure><img src="img/dannyn-ultimate.jpg" alt="Ultimate lap 1:34.3: every turn at its fastest added up, 1.2 s to find, with each turn's best time" width="700" height="808" loading="lazy"><figcaption><b>Where the time is.</b> Every turn at its fastest, added up, and how far each lap was off it.</figcaption></figure>
-        <figure><img src="img/dannyn-starts.jpg" alt="Six race starts timed from the gate to 100 feet, best 2.83 seconds" width="720" height="900" loading="lazy"><figcaption><b>Every start, timed.</b> Six race starts, gate to 100 ft, best 2.83 s.</figcaption></figure>
+        <figure><img src="img/dannyn-starts.jpg" alt="Six race starts timed from the gate to 100 feet, best 2.83 seconds" width="720" height="900" loading="lazy"><figcaption><b>Every start, timed.</b> Six race starts, from the moment the bike moves to 100 ft, best 2.83 s.</figcaption></figure>
       </div>
+      <p class="mid"><a class="btn" href="/kit/">Get yours, $249</a></p>
     </section>
 
     <section class="gallery how">
       <h2>How it works</h2>
-      <p>A GPS box on the bike and an app on your phone. That's the whole kit. It's an iPhone app today; on Android you use it in the Chrome browser.</p>
+      <p>The box is a Dragy Lite. We add the case, the app and help from us. That's the whole kit. It's an iPhone app today; on Android you use it in the Chrome browser.</p>
       <p class="fine">Got your kit? Follow the <a href="/setup/">step-by-step setup guide</a>.</p>
       <div class="shots">
-        <figure><video src="img/setup/box-tank.mp4" poster="img/setup/box-tank.jpg" width="720" height="1280" autoplay muted loop playsinline preload="metadata" aria-label="A small GPS box going on the frame in front of the tank of a dirt bike"></video><figcaption><b>1. Put the box on the bike.</b> A small GPS box in its case, zip-tied on. No wires.</figcaption></figure>
+        <figure><video src="img/setup/box-tank.mp4" poster="img/setup/box-tank.jpg" width="720" height="1280" autoplay muted loop playsinline preload="metadata" aria-label="A small GPS box going on the frame in front of the tank of a dirt bike"></video><figcaption><b>1. Put the box on the bike.</b> A small GPS box in its case. No wires.</figcaption></figure>
         <figure><img src="img/how-ride.jpg" alt="A young rider on a practice track at sunset" width="720" height="1280" loading="lazy"><figcaption><b>2. Ride.</b> Practice or race day. The box records the whole session.</figcaption></figure>
         <figure><img src="img/how-phone.jpg" alt="The lap screen on a phone: the best lap on the track map with exit speeds, and every lap time" width="720" height="1280" loading="lazy"><figcaption><b>3. See it on your phone.</b> Every lap, start and turn, in plain English.</figcaption></figure>
       </div>
@@ -223,25 +233,29 @@
       <details><summary>Two bikes?</summary><p>One box works. Keep a case on each bike and move the box to the one you're riding. Each extra case is $10. Or get a second box and case for $150 and never swap.</p></details>
       <details><summary>Two riders?</summary><p>They can share a box. Each extra rider is $40 for the year and gets their own page.</p></details>
       <details><summary>On Android?</summary><p>There's no Android app yet. Open app.mototoolsmx.com in Chrome and sign in with your email. It does the same things.</p></details>
-      <details><summary>What if we don't like it?</summary><p>Tell us within 30 days and we'll refund the full price. Keep the hardware.</p></details>
+      <details><summary>What does it cost after the first year?</summary><p>$99 a year for one rider. We email you before your time runs out. Nothing renews or charges your card without telling you first.</p></details>
+      <details><summary>Does it fit our bike?</summary><p>It's been raced on everything from 50s to 450s. The box is small and rides in front of the tank or on top of the front number plate.</p></details>
+      <details><summary>Buying it as a gift?</summary><p>Use the email of the parent who will run the app. That's how we find the rider's page. If you want to use yours, <a href="mailto:hello@mototoolsmx.com">tell us</a> and we'll match it up. Charge the box the night before.</p></details>
+      <details><summary>What if it breaks or gets lost?</summary><p>If the box quits, email us and we'll help you sort it out with Dragy, who makes it. Crashes and lost boxes aren't covered.</p></details>
+      <details><summary>What if we don't like it?</summary><p>Tell us within 30 days and we'll refund the kit price. Keep the hardware. The $15 mailing and the sales tax aren't refunded.</p></details>
     </section>
 
     <section class="join" id="join">
       <h2>We're ready</h2>
       <p>Answer a few quick questions and see what you need. Pick how you get it, then pay by card.</p>
       <div class="cards">
-        <div class="card"><h3>Starter kit · $249</h3><p>A GPS box, a case and a year of service.</p></div>
+        <div class="card"><h3>Starter kit · $249</h3><p>A Dragy Lite GPS box, our case and 13 months of service.</p></div>
         <div class="card"><h3>Have a Dragy Lite? · $109</h3><p>A case and a year of service.</p></div>
         <div class="card"><h3>Have a RaceBox? · $99</h3><p>A year of service. Questions? <a href="mailto:hello@mototoolsmx.com">Message us</a>.</p></div>
       </div>
       <a class="btn" href="/kit/">Buy now</a>
-      <p class="fine">Not for you? Tell us within 30 days and we'll refund the full price. Keep the hardware.</p>
+      <p class="fine">Not for you? Tell us within 30 days and we'll refund the kit price. Keep the hardware.</p>
       <p>Run a training program, camp or track? Ask about a pilot for your riders.</p>
       <a class="btn ghost" href="mailto:hello@mototoolsmx.com">hello@mototoolsmx.com</a><a class="btn ghost" href="https://www.instagram.com/mototools.mx/">@mototools.mx</a>
     </section>
 
     <script>
-      // Race pickup closes Dec 31 on the server too (Kam, Dec 14). The line hides itself after that.
+      // Race pickup closes Dec 31 on the server too. The line hides itself after that.
       if (Date.now() >= Date.parse('2027-01-01T00:00:00-07:00')) document.getElementById('pickup').hidden = true;
     </script>
     <footer>© 2026 Moto Tools, a brand of Grayco Tools LLC · <a href="/support/">Support</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · Map tiles © OpenStreetMap contributors</footer>

@@ -3,10 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Moto Tools</title>
+<title>Get your Moto Tools kit</title>
+<meta name="description" content="The GPS box, its case and 13 months of service, $249. See every lap and every turn on your phone.">
 <meta name="robots" content="noindex">
-<meta property="og:title" content="Moto Tools">
-<meta property="og:image" content="https://mototoolsmx.com/img/share-wordmark.png">
+<meta property="og:title" content="Get your Moto Tools kit">
+<meta property="og:description" content="The GPS box, its case and 13 months of service, $249. See every lap and every turn on your phone.">
+<meta property="og:image" content="https://mototoolsmx.com/img/share-raceday.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../img/icon-wordmark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -67,6 +70,13 @@
   .btn[disabled] { opacity: .55; cursor: default; }
   .said { min-height: 24px; margin: 12px 0 0; text-align: center; color: #ffb48a; }
   .fine { color: var(--muted); font-size: 14px; text-align: center; margin: 16px 0 0; }
+  .friend { background: rgba(62,224,143,.12); border: 2px solid var(--good); border-radius: 14px; padding: 12px 16px; margin: 14px 0 4px; text-align: center; font-weight: 600; }
+  .inbox { display: grid; grid-template-columns: 112px 1fr; gap: 14px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+  .inbox img { width: 100%; height: 150px; object-fit: cover; border-radius: 10px; }
+  .inbox b { font: 800 22px/1.1 'Barlow Condensed', sans-serif; text-transform: uppercase; }
+  .inbox ul { margin: 6px 0 0; padding: 0 0 0 18px; color: var(--muted); display: block; }
+  .inbox li { display: list-item; background: none; border: 0; padding: 0; margin: 2px 0; }
+  .inbox li::before { content: none; }
   .done { background: var(--panel); border: 2px solid var(--good); border-radius: 14px; padding: 18px 16px; text-align: center; }
   .done b { display: block; font: 800 28px/1.1 'Barlow Condensed', sans-serif; text-transform: uppercase; color: var(--good); margin: 0 0 6px; }
   ol { list-style: none; counter-reset: s; padding: 0; margin: 18px 0 0; display: grid; gap: 12px; }
@@ -80,16 +90,19 @@
 <div class="wrap">
   <header><a href="../"><img src="../img/wordmark.png" alt="Moto Tools"></a></header>
 
-  <section id="wait"><p class="lead">One moment...</p></section>
+  <p class="friend" id="friend" role="status" hidden></p>
+  <section id="wait"><p class="lead">Getting today's prices...</p></section>
 
   <section id="shop" hidden>
     <h1>Get your kit</h1>
+    <div class="inbox"><img src="../img/setup/box-on-tank.jpg" width="900" height="1200" alt="The GPS box on a dirt bike, in front of the tank">
+      <div><b>The starter kit</b><ul><li>A Dragy Lite GPS box</li><li>Our case, orange or black</li><li>The app: iPhone, or Chrome on Android</li><li>13 months for one rider, then $99 a year. We email you first</li></ul></div></div>
     <form id="form" novalidate>
       <fieldset class="picks" id="buys">
         <legend>Do you already have a GPS box?</legend>
-        <label class="pick" data-buy="kit"><input type="radio" name="buy" value="kit"><b>No, I need one</b><span class="price"></span><small>Starter kit: the GPS box, its case and a year of service.</small><small class="out" hidden>Sold out right now. <a href="../reserve/?pick=kit">Reserve one from the next batch</a>.</small></label>
-        <label class="pick" data-buy="case"><input type="radio" name="buy" value="case"><b>Yes, a Dragy Lite</b><span class="price"></span><small>The case for it and a year of service.</small></label>
-        <label class="pick" data-buy="year"><input type="radio" name="buy" value="year"><b>Yes, a RaceBox</b><span class="price"></span><small>A year of service. Nothing to ship.</small></label>
+        <label class="pick" data-buy="kit"><input type="radio" name="buy" value="kit"><b>No, I need one</b><span class="price"></span><small>Starter kit: a Dragy Lite, its case and 13 months of service.</small><small class="out" hidden>Sold out right now. <a href="../reserve/?pick=kit">Reserve one from the next batch</a>.</small></label>
+        <label class="pick" data-buy="case"><input type="radio" name="buy" value="case"><b>Yes, a Dragy Lite</b><span class="price"></span><small>The case for it and 13 months of service.</small></label>
+        <label class="pick" data-buy="year"><input type="radio" name="buy" value="year"><b>Yes, a RaceBox</b><span class="price"></span><small>13 months of service. Nothing to ship.</small></label>
       </fieldset>
       <fieldset class="picks two" id="ridersQ" hidden>
         <legend>More than one rider?</legend>
@@ -122,7 +135,7 @@
           <small class="codeSaid" id="codeSaid" aria-live="polite"></small>
         </label>
         <label class="field">Your email
-          <small>Use the one you sign in to the app with, or will. It's how we find your rider's page.</small>
+          <small>Use the one you sign in to the app with, or will. It's how we find your rider's page. Buying a gift? Use the email of the parent who will run the app.</small>
           <input type="email" id="email" name="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required>
         </label>
         <div class="sum" id="sum"></div>
@@ -132,8 +145,8 @@
     </form>
     <p class="fine">You pay on Stripe's secure page. Moto Tools never sees your card number.</p>
     <p class="fine">Need more than two boxes? Email <a href="mailto:hello@mototoolsmx.com">hello@mototoolsmx.com</a> and we'll set it up.</p>
-    <p class="fine"><b>Not for you?</b> Tell us within 30 days and we'll refund the full price. Keep the hardware.</p>
-    <p class="fine">Dragy handles hardware defects. Crashes and lost boxes on the track are not covered.</p>
+    <p class="fine"><b>Not for you?</b> Tell us within 30 days and we'll refund the kit price. Keep the hardware. The $15 mailing and the sales tax aren't refunded.</p>
+    <p class="fine">If the box quits, email us and we'll help you sort it out with Dragy, who makes it. Crashes and lost boxes aren't covered.</p>
     <p class="fine"><a href="../support/">Support</a> · <a href="../terms/">Terms</a> · <a href="../privacy/">Privacy</a></p>
   </section>
 
@@ -182,8 +195,11 @@
     $('codeSaid').style.color = body && body.ok ? '' : 'var(--muted)';
     if (body && body.ok) { code = { typed, ok: true, off: Number(body.offCents) || 0, rider: String(body.rider || '') }; $('codeSaid').textContent = (code.rider ? code.rider + "'s code" : 'Code works') + (code.off ? ': ' + money(code.off) + ' off.' : '.'); }
     else $('codeSaid').textContent = (body && body.message) || "We don't know that code. You can still buy at the full price.";
+    // Came from a friend's link: say so at the top, right away.
+    $('friend').hidden = !code.ok; $('friend').textContent = code.ok ? (code.rider ? code.rider + ' sent you. ' : 'A friend sent you. ') + (code.off ? money(code.off) + ' off is already on.' : '') : '';
     if (shop) draw();
   }
+  if (query.get('code') && !query.has('paid')) { $('code').value = String(query.get('code')).slice(0, 40); checkCode(); }
   const isBox = buy => buy === 'kit' || buy === 'case', riders = () => picked('more') === 'yes' ? Number($('riders').textContent) : 1;
   const set = (name, value) => { const one = document.querySelector('input[name=' + name + '][value="' + value + '"]'); if (one) one.checked = true; }, unset = name => { const one = document.querySelector('input[name=' + name + ']:checked'); if (one) one.checked = false; };
   // What we suggest (Kam, Dec 14). Both choices show their price, and either is fine. A case stays on each bike.
@@ -269,7 +285,7 @@
     $('raceRow').hidden = !shop.race;
     if (shop.race) { $('raceName').textContent = shop.race.name; $('raceWhen').textContent = shop.race.when; }
     $('mailPrice').textContent = money(shop.mail.cents);
-    $('mailWhen').textContent = shop.mail.goes ? 'Priority Mail. It goes out ' + shop.mail.goes + '.' : 'Priority Mail.' + (shop.mail.by ? ' Order by ' + shop.mail.by + ' and it goes out before our holiday break.' : '');
+    $('mailWhen').textContent = shop.mail.goes ? 'Priority Mail. It goes out ' + shop.mail.goes + '.' : 'Priority Mail.' + (shop.mail.by ? ' Order by ' + shop.mail.by + ' and it goes out before our holiday break.' : '') + (Date.now() < Date.parse('2026-12-19T00:00:00-07:00') ? ' For Christmas, the post office says to mail by Fri, Dec 18, so order by Thu, Dec 17. We can\'t promise the day.' : Date.now() < Date.parse('2026-12-26T00:00:00-07:00') ? ' It may not get there by Christmas.' : '');
     const first = document.querySelector('input[name=buy][value="' + (BUYS.includes(asked) ? asked : '') + '"]');
     if (first && !first.closest('.pick').hidden) first.checked = true;
     // Only one way to get it: picked already.
@@ -277,7 +293,7 @@
     if (!shop.cents.second) { set('more', 'no'); $('ridersQ').style.display = 'none'; }
     if (back) restore();
     if (!$('code').value && query.get('code')) $('code').value = String(query.get('code')).slice(0, 40);
-    if ($('code').value) checkCode();
+    if ($('code').value && !code.ok) checkCode();
     $('wait').hidden = true; $('shop').hidden = false; draw();
     // Someone back from the payment page may be holding the last kit, so let the server decide when they pay.
     if (shop.soldOut.length && !back) soldOut();
