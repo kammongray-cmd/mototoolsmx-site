@@ -184,19 +184,21 @@
   let shop = null, full = false;
   // A friend's code: their rider's first name and number (dane72). Filled from ?code= on the link. The server checks it;
   // a code it doesn't know still lets the sale go through at full price.
-  let code = { typed: '', ok: false, off: 0, rider: '' }, codeTimer = 0;
+  let code = { typed: '', ok: false, off: 0, rider: '', only: '' }, codeTimer = 0;
+  // Some codes are for one thing only (Kyle's is the Starter kit). On anything else the code stays off and the order goes through.
+  const codeFits = buy => code.ok && (!code.only || code.only === buy);
   const tidy = typed => String(typed || '').toLowerCase().replace(/\s+/g, '');
   async function checkCode() {
-    const typed = tidy($('code').value); code = { typed, ok: false, off: 0, rider: '' };
+    const typed = tidy($('code').value); code = { typed, ok: false, off: 0, rider: '', only: '' };
     if (!typed) { $('codeSaid').textContent = ''; if (shop) draw(); return; }
     let body = null;
     try { const answer = await fetch(API + '/api/kit/code?code=' + encodeURIComponent(typed)); body = await answer.json(); } catch {}
     if (tidy($('code').value) !== typed) return;
     $('codeSaid').style.color = body && body.ok ? '' : 'var(--muted)';
-    if (body && body.ok) { code = { typed, ok: true, off: Number(body.offCents) || 0, rider: String(body.rider || '') }; $('codeSaid').textContent = (code.rider ? code.rider + "'s code" : 'Code works') + (code.off ? ': ' + money(code.off) + ' off.' : '.'); }
+    if (body && body.ok) { code = { typed, ok: true, off: Number(body.offCents) || 0, rider: String(body.rider || ''), only: String(body.only || '') }; $('codeSaid').textContent = (code.rider ? code.rider + "'s code" : 'Code works') + (code.off ? ': ' + money(code.off) + ' off' + (code.only === 'kit' ? ' a Starter kit.' : '.') : '.'); }
     else $('codeSaid').textContent = (body && body.message) || "We don't know that code. You can still buy at the full price.";
     // Came from a friend's link: say so at the top, right away.
-    $('friend').hidden = !code.ok; $('friend').textContent = code.ok ? (code.rider ? code.rider + ' sent you. ' : 'A friend sent you. ') + (code.off ? money(code.off) + ' off is already on.' : '') : '';
+    $('friend').hidden = !code.ok; $('friend').textContent = code.ok ? (code.rider ? code.rider + ' sent you. ' : 'A friend sent you. ') + (code.off ? money(code.off) + (code.only === 'kit' ? ' off a Starter kit is already on.' : ' off is already on.') : '') : '';
     if (shop) draw();
   }
   if (query.get('code') && !query.has('paid')) { $('code').value = String(query.get('code')).slice(0, 40); checkCode(); }
@@ -246,6 +248,7 @@
       if (full && each.box2) $('why').textContent += ' We\'re out of extra boxes right now.';
     }
     const now = order();
+    if (code.ok && code.only) $('codeSaid').textContent = codeFits(buy) || !buy ? (code.rider ? code.rider + "'s code" : 'Code works') + ': ' + money(code.off) + ' off a Starter kit.' : 'That code is only for the Starter kit, so it isn\'t on this order.';
     $('casesRow').hidden = !ready || !each.xcase || !isBox(buy); $('cases').textContent = now.cases; $('caseNote').textContent = 'One for each bike. ' + (now.xcase ? money(each.xcase) + ' for each extra.' : 'An extra one is ' + money(each.xcase || 0) + '.');
     $('caseLess').disabled = now.xcase < 1; $('caseAdd').disabled = now.xcase >= MORE;
     $('ships').hidden = !now.asked || !now.cases; $('colors').hidden = !now.ship;
@@ -258,7 +261,7 @@
     if (now.xcase) rows.push([now.xcase > 1 ? now.xcase + ' extra cases' : 'Extra case', now.xcase * each.xcase]);
     if (now.ship === 'mail') rows.push(['Priority Mail', shop.mail.cents]);
     if (now.ship === 'race') rows.push([shop.race.name, 0]);
-    if (code.ok && code.off && buy) rows.push([(code.rider ? code.rider + "'s code" : 'Friend\'s code'), -code.off]);
+    if (codeFits(buy) && code.off && buy) rows.push([(code.rider ? code.rider + "'s code" : 'Friend\'s code'), -code.off]);
     rows.push(['Total before sales tax', Math.max(0, rows.reduce((all, row) => all + row[1], 0))]);
     $('sum').textContent = '';
     rows.forEach((row, i) => { const p = document.createElement('p'), a = document.createElement('span'), b = document.createElement('span'); a.textContent = row[0]; b.textContent = row[1] < 0 ? '-' + money(-row[1]) : row[1] ? money(row[1]) : 'Free'; if (i === rows.length - 1) p.className = 'all'; p.append(a, b); $('sum').append(p); });
@@ -317,7 +320,7 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { said('Add your email first.'); $('email').focus(); return; }
     $('pay').disabled = true; said('Opening the payment page...'); keep();
     let answer = null, body = null;
-    try { answer = await fetch(API + '/api/kit/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ buy: now.buy, email, riders: now.extra, box2: now.box2, cases: now.xcase, ...(tidy($('code').value) ? { code: tidy($('code').value) } : {}), ...(now.cases ? { ship: now.ship, colors: now.colors } : {}) }) }); body = await answer.json(); } catch {}
+    try { answer = await fetch(API + '/api/kit/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ buy: now.buy, email, riders: now.extra, box2: now.box2, cases: now.xcase, ...(tidy($('code').value) && !(code.ok && !codeFits(now.buy)) ? { code: tidy($('code').value) } : {}), ...(now.cases ? { ship: now.ship, colors: now.colors } : {}) }) }); body = await answer.json(); } catch {}
     if (answer && answer.ok && body && /^https:\/\/[a-z0-9.-]*stripe\.com\//.test(body.url || '')) { location.href = body.url; return; }
     $('pay').disabled = false;
     if (body && body.result === 'closed') return reserve();
