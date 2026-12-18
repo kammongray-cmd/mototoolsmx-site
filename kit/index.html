@@ -91,16 +91,16 @@
   <header><a href="../"><img src="../img/wordmark.png" alt="Moto Tools"></a></header>
 
   <p class="friend" id="friend" role="status" hidden></p>
-  <section id="wait"><p class="lead">Getting today's prices...</p></section>
+  <section id="wait"><p class="lead" id="waitSaid">Getting today's prices...</p><button class="btn" id="again" type="button" hidden>Try again</button></section>
 
   <section id="shop" hidden>
     <h1>Get your kit</h1>
-    <div class="inbox"><img src="../img/setup/box-on-tank.jpg" width="900" height="1200" alt="The GPS box on a dirt bike, in front of the tank">
+    <div class="inbox"><img src="../img/setup/fork-case.jpg" width="900" height="1200" alt="Our case on the fork leg of a dirt bike, held on with two zip ties">
       <div><b>The starter kit</b><ul><li>A Dragy Lite GPS box</li><li>Our case, orange or black</li><li>The app: iPhone, or Chrome on Android</li><li>13 months for one rider, then $99 a year. We email you first</li></ul></div></div>
     <form id="form" novalidate>
       <fieldset class="picks" id="buys">
         <legend>Do you already have a GPS box?</legend>
-        <label class="pick" data-buy="kit"><input type="radio" name="buy" value="kit"><b>No, I need one</b><span class="price"></span><small>Starter kit: a Dragy Lite, its case and 13 months of service.</small><small class="out" hidden>Sold out right now. <a href="../reserve/?pick=kit">Reserve one from the next batch</a>.</small></label>
+        <label class="pick" data-buy="kit"><input type="radio" name="buy" value="kit"><b>No, I need one</b><span class="price"></span><small>Starter kit: a Dragy Lite, its case and 13 months of service.</small><small class="out" hidden>Sold out right now. Email <a href="mailto:hello@mototoolsmx.com">hello@mototoolsmx.com</a> and we'll tell you when the next batch is in.</small></label>
         <label class="pick" data-buy="case"><input type="radio" name="buy" value="case"><b>Yes, a Dragy Lite</b><span class="price"></span><small>The case for it and 13 months of service.</small></label>
         <label class="pick" data-buy="year"><input type="radio" name="buy" value="year"><b>Yes, a RaceBox</b><span class="price"></span><small>13 months of service. Nothing to ship.</small></label>
       </fieldset>
@@ -137,6 +137,7 @@
         <label class="field">Your email
           <small>Use the one you sign in to the app with, or will. It's how we find your rider's page. Buying a gift? Use the email of the parent who will run the app.</small>
           <input type="email" id="email" name="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required>
+          <small class="codeSaid" id="emailSaid" aria-live="polite"></small>
         </label>
         <div class="sum" id="sum"></div>
         <button class="btn" id="pay" type="submit">Pay by card</button>
@@ -164,7 +165,7 @@
 <script>
 (() => {
   // What's for sale, the prices, the race and the mailing dates all come from the app server, set by Kam on the sell
-  // page. Not open, or no answer: this page sends everyone to Reserve. On this Mac, for testing only: ?api=http://localhost:PORT.
+  // page. Not open: this page says sold out and gives the email. No answer: it offers Try again. On this Mac, for testing only: ?api=http://localhost:PORT.
   const query = new URLSearchParams(location.search), local = query.get('api') || '';
   const API = /^http:\/\/(localhost|127\.0\.0\.1):\d{2,5}$/.test(local) ? local : 'https://app.mototoolsmx.com';
   const $ = id => document.getElementById(id), picked = name => (document.querySelector('input[name=' + name + ']:checked') || {}).value || '';
@@ -178,9 +179,9 @@
   const NAMES = { kit: 'Starter kit', case: 'Case and a year', year: 'A year for your RaceBox' }, BUYS = Object.keys(NAMES);
   // Links name one thing: ?pick=kit, case, or racebox. back: they came back from the payment page without paying.
   const asked = { racebox: 'year' }[query.get('pick')] || query.get('pick') || query.get('back') || '', back = BUYS.includes(query.get('back'));
-  // Things Reserve has that aren't sold alone here (a printed Second rider code, for one) go there with it picked.
+  // Things not sold alone here (a printed Second rider code, for one) are set up by email.
   const ADDS = ['second', 'box2', 'xcase'];
-  const reserve = () => { const item = asked === 'year' ? 'racebox' : [...BUYS, ...ADDS].includes(asked) ? asked : ''; const go = new URLSearchParams(), friend = tidy($('code').value || query.get('code')); if (item) go.set('pick', item); if (friend) go.set('code', friend); location.replace('../reserve/' + (go.size ? '?' + go : '')); };
+  const closed = () => { $('shop').hidden = true; $('again').hidden = true; $('wait').hidden = false; $('waitSaid').innerHTML = ADDS.includes(asked) ? 'We set that one up by email. Write to <a href="mailto:hello@mototoolsmx.com">hello@mototoolsmx.com</a> and we\'ll sort it out.' : 'Sold out right now. Email <a href="mailto:hello@mototoolsmx.com">hello@mototoolsmx.com</a> and we\'ll tell you when the next batch is in.'; };
   let shop = null, full = false;
   // A friend's code: their rider's first name and number (dane72). Filled from ?code= on the link. The server checks it;
   // a code it doesn't know still lets the sale go through at full price.
@@ -196,7 +197,7 @@
     if (tidy($('code').value) !== typed) return;
     $('codeSaid').style.color = body && body.ok ? '' : 'var(--muted)';
     if (body && body.ok) { code = { typed, ok: true, off: Number(body.offCents) || 0, rider: String(body.rider || ''), only: String(body.only || '') }; $('codeSaid').textContent = (code.rider ? code.rider + "'s code" : 'Code works') + (code.off ? ': ' + money(code.off) + ' off' + (code.only === 'kit' ? ' a Starter kit.' : '.') : '.'); }
-    else $('codeSaid').textContent = (body && body.message) || "We don't know that code. You can still buy at the full price.";
+    else $('codeSaid').textContent = (body && body.message) || "We don't know that code. You can still buy without it.";
     // Came from a friend's link: say so at the top, right away.
     $('friend').hidden = !code.ok; $('friend').textContent = code.ok ? (code.rider ? code.rider + ' sent you. ' : 'A friend sent you. ') + (code.off ? money(code.off) + (code.only === 'kit' ? ' off a Starter kit is already on.' : ' off is already on.') : '') : '';
     if (shop) draw();
@@ -277,7 +278,7 @@
   $('caseAdd').addEventListener('click', () => { wanted = order().cases + 1; draw(); });
   $('less').addEventListener('click', () => { wanted = 0; $('riders').textContent = Math.max(2, riders() - 1); draw(); });
   $('add').addEventListener('click', () => { wanted = 0; $('riders').textContent = Math.min(5, riders() + 1); draw(); });
-  // Sold out while the page was open, or before it: the kit can't be picked, and a link to Reserve is right there.
+  // Sold out while the page was open, or before it: the kit can't be picked, and the email to ask about the next batch is right there.
   function soldOut() {
     const row = document.querySelector('.pick[data-buy=kit]'), input = row.querySelector('input');
     row.classList.add('full'); row.querySelector('.out').hidden = false; input.checked = false; input.disabled = true; full = true; if (picked('boxes') === '2') set('boxes', 1); draw();
@@ -288,7 +289,7 @@
     $('raceRow').hidden = !shop.race;
     if (shop.race) { $('raceName').textContent = shop.race.name; $('raceWhen').textContent = shop.race.when; }
     $('mailPrice').textContent = money(shop.mail.cents);
-    $('mailWhen').textContent = shop.mail.goes ? 'Priority Mail. It goes out ' + shop.mail.goes + '.' : 'Priority Mail.' + (shop.mail.by ? ' Order by ' + shop.mail.by + ' and it goes out before our holiday break.' : '') + (Date.now() < Date.parse('2026-12-19T00:00:00-07:00') ? ' For Christmas, the post office says to mail by Fri, Dec 18, so order by Thu, Dec 17. We can\'t promise the day.' : Date.now() < Date.parse('2026-12-26T00:00:00-07:00') ? ' It may not get there by Christmas.' : '');
+    $('mailWhen').textContent = shop.mail.goes ? 'Priority Mail. It goes out ' + shop.mail.goes + '.' : 'Priority Mail.' + (shop.mail.by ? ' Order by ' + shop.mail.by + ' and it goes out before our holiday break.' : '') + (Date.now() < Date.parse('2026-12-18T00:00:00-07:00') ? ' For Christmas, the post office says to mail by Fri, Dec 18, so order by Thu, Dec 17. We can\'t promise the day.' : Date.now() < Date.parse('2026-12-26T00:00:00-07:00') ? ' It may not get there by Christmas.' : '');
     const first = document.querySelector('input[name=buy][value="' + (BUYS.includes(asked) ? asked : '') + '"]');
     if (first && !first.closest('.pick').hidden) first.checked = true;
     // Only one way to get it: picked already.
@@ -302,9 +303,11 @@
     if (shop.soldOut.length && !back) soldOut();
     if (back) said('No charge was made. Pick up where you left off.');
   }
-  // A slow answer gets a second try before anyone is sent to Reserve.
+  // A slow answer gets a second try.
   const prices = async () => { const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 8000); try { const answer = await fetch(API + '/api/kit/checkout', { signal: stop.signal }); return answer.ok ? await answer.json() : null; } catch { return null; } finally { clearTimeout(timer); } };
-  (async () => { const sale = await prices() || await prices(); if (sale && sale.shop && sale.shop.open && !ADDS.includes(asked)) show(sale.shop); else reserve(); })();
+  // No answer at all is a weak signal, not a closed shop: stay here and let them try again.
+  const start = async () => { $('again').hidden = true; $('waitSaid').textContent = "Getting today's prices..."; const sale = await prices() || await prices(); if (!sale) { $('waitSaid').textContent = "Can't reach us right now. Check your signal and try again."; $('again').hidden = false; return; } if (sale.shop && sale.shop.open && !ADDS.includes(asked)) show(sale.shop); else closed(); };
+  $('again').addEventListener('click', start); start();
   $('form').addEventListener('change', event => {
     // A different answer up top: suggest again. Their own pick of 1 or 2 boxes stays while those answers do.
     if (['buy', 'more', 'bikes'].includes(event.target.name)) { unset('boxes'); wanted = 0; }
@@ -323,12 +326,16 @@
     try { answer = await fetch(API + '/api/kit/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ buy: now.buy, email, riders: now.extra, box2: now.box2, cases: now.xcase, ...(tidy($('code').value) && !(code.ok && !codeFits(now.buy)) ? { code: tidy($('code').value) } : {}), ...(now.cases ? { ship: now.ship, colors: now.colors } : {}) }) }); body = await answer.json(); } catch {}
     if (answer && answer.ok && body && /^https:\/\/[a-z0-9.-]*stripe\.com\//.test(body.url || '')) { location.href = body.url; return; }
     $('pay').disabled = false;
-    if (body && body.result === 'closed') return reserve();
+    if (body && body.result === 'closed') return closed();
     if (body && body.result === 'sold-out') soldOut();
     if (body && body.result === 'one-left') { full = true; set('boxes', 1); draw(); }
     if (body && body.result === 'race-closed') { $('raceRow').hidden = true; document.querySelector('input[value=mail]').checked = true; draw(); }
     said((body && body.error) || 'That didn\'t go through. Nothing was charged. Check the connection and try again.');
   });
+  // The email is how we find the rider's page, so show it back, and catch the common slips.
+  const SLIPS = { 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmail.con': 'gmail.com', 'gmail.co': 'gmail.com', 'gnail.com': 'gmail.com', 'yaho.com': 'yahoo.com', 'yahoo.con': 'yahoo.com', 'hotmial.com': 'hotmail.com', 'hotmail.con': 'hotmail.com', 'icloud.con': 'icloud.com', 'iclould.com': 'icloud.com' };
+  const emailBack = () => { const typed = $('email').value.trim().toLowerCase(), at = typed.lastIndexOf('@'), fix = at > 0 ? SLIPS[typed.slice(at + 1)] : ''; $('emailSaid').textContent = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(typed) ? '' : fix ? 'Did you mean ' + typed.slice(0, at + 1) + fix + '? Check it before you pay.' : 'We will use ' + typed + '. Check it before you pay.'; };
+  $('email').addEventListener('input', emailBack); $('email').addEventListener('change', emailBack);
   // Back from Stripe with the page kept in memory: the button works again.
   addEventListener('pageshow', () => { $('pay').disabled = false; });
 })();
