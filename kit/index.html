@@ -158,6 +158,7 @@
       <li><div><b>Get the app.</b><a href="../app/">Get Moto Tools</a> on your phone.</div></li>
       <li><div><b>Sign in with the same email you just paid with.</b>We email you a 6-digit code. No password.</div></li>
       <li><div><b>Add your rider.</b>Name, number and bike. Your page is ready right away.</div></li>
+      <li><div><b>When the box comes, set it up.</b>Charge it, put it on the bike and connect it. <a href="../setup/">Here's how</a>.</div></li>
     </ol>
     <p class="fine">Already signed in with a different email? Email <a href="mailto:hello@mototoolsmx.com">hello@mototoolsmx.com</a> and we'll match it up.</p>
   </section>
@@ -173,7 +174,7 @@
   if (query.has('paid')) {
     try { sessionStorage.removeItem('mtBuy'); } catch {}
     $('wait').hidden = true; $('thanks').hidden = false;
-    $('next').textContent = query.get('ship') === 'mail' ? 'We will mail it to the address you typed.' : query.get('ship') === 'race' ? 'We will have it ready for you at the race.' : '';
+    $('next').textContent = query.get('ship') === 'mail' ? 'We\'ll mail it to the address you typed.' : query.get('ship') === 'race' ? 'We\'ll have it ready for you at the race.' : '';
     return;
   }
   const NAMES = { kit: 'Starter kit', case: 'Case and a year', year: 'A year for your RaceBox' }, BUYS = Object.keys(NAMES);

@@ -35,14 +35,22 @@
 <body>
 <div class="wrap">
   <header><a href="../"><img src="../img/wordmark.png" alt="Moto Tools"></a></header>
-  <a class="btn" href="https://apps.apple.com/us/app/id6830864880">Get the app</a>
-  <ol>
+  <a class="btn" id="get" href="https://apps.apple.com/us/app/id6830864880">Get the app</a>
+  <ol id="steps">
     <li><div><b>Tap Get the app.</b>It opens the App Store.</div></li>
     <li><div><b>Tap Get, then Open.</b>It's an iPhone app.</div></li>
     <li><div><b>Sign in with your email.</b>Use the email you signed up with. We email you a 6-digit code. No password.</div></li>
   </ol>
-  <p class="fine"><b style="color:var(--ink)">On Android?</b> Open <a href="https://app.mototoolsmx.com">app.mototoolsmx.com</a> in Chrome and sign in with your email.</p>
-  <p class="fine"><b style="color:var(--ink)">No kit yet?</b> <a href="../kit/">Buy yours</a>: a GPS box, a case and a year of service.</p>
+  <p class="fine" id="other"><b style="color:var(--ink)">On Android?</b> Open <a href="https://app.mototoolsmx.com">app.mototoolsmx.com</a> in Chrome and sign in with your email.</p>
+  <script>
+    // Android: the App Store button does nothing there, so the button opens the app in Chrome instead.
+    if (/Android/i.test(navigator.userAgent)) {
+      const get = document.getElementById('get'); get.href = 'https://app.mototoolsmx.com'; get.textContent = 'Open Moto Tools';
+      document.getElementById('steps').innerHTML = '<li><div><b>Tap Open Moto Tools.</b>It opens in Chrome. There\'s nothing to install.</div></li><li><div><b>Sign in with your email.</b>Use the email you signed up with. We email you a 6-digit code. No password.</div></li>';
+      document.getElementById('other').innerHTML = '<b style="color:var(--ink)">On iPhone?</b> <a href="https://apps.apple.com/us/app/id6830864880">Get the app in the App Store</a>.';
+    }
+  </script>
+  <p class="fine"><b style="color:var(--ink)">No kit yet?</b> <a href="../kit/">Get yours</a>. A GPS box, a case and 13 months of service.</p>
 </div>
 </body>
 </html>
