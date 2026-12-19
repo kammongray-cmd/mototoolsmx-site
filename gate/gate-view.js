@@ -3,7 +3,7 @@
 // The arm and the board come out on the first start of a session only (Kam, Dec 17); after that it's hold, then the 1 to 3 s wait. Reaction runs
 // from the first screen frame the gate moves to the lift, as the phone stamped it (pointerup timeStamp, same clock
 // as the frame times). Five starts, then the session; "One more" adds a start.
-// Holiday copy for mototoolsmx.com/gate (Dec 18): no sign-in, nothing sent anywhere. History stays in this browser.
+// Holiday copy for mototoolsmx.com/gate (Dec 18): no sign-in, and the starts stay in this browser. Only play counts go out (below).
 // Free through Dec 31: after that the page says it moved into the app (change FREE_UNTIL to keep it open longer).
 import { SESSION_STARTS, HIT_MS, LATE_MS, validStart, isHit, sessionNumbers, gateRecords, secs, deviceKind, deviceWords } from './gate-stats.js';
 const FREE_UNTIL = Date.parse('2027-01-01T00:00:00-07:00'), KEEP = 'mt-gate-sessions', SEEN = 'mt-gate-seen';
@@ -94,8 +94,8 @@ function finish(one) {
   session.starts.push(one); drawStrip();
   if (one.early) say('Early start', 'early'); else if (one.late) say('Too late', 'early'); else if (isHit(one)) say('Hit the gate!', 'hit');
   else if (before !== null && one.ms < before) say(`New best! ${secs(one.ms)}`, 'hit'); else { const word = praise(one.ms); say(word ? `${secs(one.ms)} · ${word}` : secs(one.ms), word ? 'hit' : 'good'); }
-  if (session.starts.length >= SESSION_STARTS) session.done = true;
-  save();
+  if (session.starts.length === SESSION_STARTS) { session.done = true; count('gate-round'); }
+  save(); countStart();
   resetTimer = setTimeout(afterStart, 1100);
 }
 let resetTimer = 0;
@@ -170,6 +170,19 @@ $('gHow').addEventListener('click', showIntro);
 $('gGo').addEventListener('click', () => { try { localStorage.setItem(SEEN, '1'); } catch {} $('gIntro').close(); });
 $('gIntro').addEventListener('cancel', event => { if (over()) event.preventDefault(); });
 
+// ---- play counts (Kam, Dec 19: "make me a counter and see how many people play") ----------------------------------
+// Numbers only, never who: one word to the app server's /api/count, the same as the home page's visit count. No cookie
+// and no id go out; this phone remembers it was counted, so the admin page can say how many people played and how often.
+const count = what => { try { if (/^(www\.)?mototoolsmx\.com$/.test(location.hostname)) navigator.sendBeacon('https://app.mototoolsmx.com/api/count', what); } catch {} };
+function countStart() {
+  try {
+    const today = new Date().toLocaleDateString('en-CA');
+    if (!localStorage.getItem('mt-gate-counted')) { localStorage.setItem('mt-gate-counted', '1'); count('gate-new'); }
+    if (localStorage.getItem('mt-gate-counted-day') !== today) { localStorage.setItem('mt-gate-counted-day', today); count('gate-player'); }
+  } catch {}
+  count('gate-start');
+}
+
 // ---- share my best: a picture of the best start, made on the phone ---------------------------------------------
 let lastBest = null;
 async function bestCard(ms) {
@@ -187,6 +200,7 @@ async function bestCard(ms) {
 }
 $('gShare').addEventListener('click', async () => {
   if (!Number.isFinite(lastBest)) return;
+  count('gate-share');
   const text = `My best gate drop: ${secs(lastBest)}. Can you beat it? mototoolsmx.com/gate`;
   try {
     const blob = await bestCard(lastBest), file = new File([blob], 'my-best-gate-drop.png', { type: 'image/png' });
@@ -198,7 +212,7 @@ $('gShare').addEventListener('click', async () => {
 
 (() => {
   try { sessions = JSON.parse(localStorage.getItem(KEEP) || '[]').filter(one => one && Array.isArray(one.starts)); } catch { sessions = []; }
-  drawStrip(); drawNumbers();
+  drawStrip(); drawNumbers(); count('gate');
   let seen = false; try { seen = localStorage.getItem(SEEN) === '1'; } catch {}
   if (over() || !seen) showIntro();
 })();
