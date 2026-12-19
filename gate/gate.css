@@ -1,0 +1,113 @@
+@font-face { font-family: 'Moto Tools'; src: url('fonts/MotoTools-Heavy.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+:root { --ink: #0b0c0e; --raised: #16191d; --line: #2f343b; --bone: #f9f7f1; --mute: #b9b1a2; --orange: #f26b1d; --red: #e5322b; --green: #3ccf6e; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--ink); color: var(--bone); font: 500 16px/1.3 Barlow, system-ui, sans-serif; overflow: hidden; overscroll-behavior: none; }
+body { display: flex; flex-direction: column; height: 100dvh; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.g-top { display: flex; align-items: center; gap: 10px; padding: 8px 14px; flex: none; }
+.g-top h1 { margin: 0; flex: 1; font: 900 italic 26px/1 'Moto Tools', Kanit, sans-serif; text-transform: uppercase; }
+.g-back { color: var(--bone); text-decoration: none; font-size: 34px; line-height: 1; width: 40px; height: 44px; display: grid; place-items: center; }
+button { font: 700 17px/1.2 Barlow, system-ui, sans-serif; border: 0; border-radius: 12px; min-height: 48px; padding: 12px 18px; background: var(--orange); color: var(--ink); cursor: pointer; }
+button.g-plain { background: var(--raised); color: var(--bone); box-shadow: inset 0 0 0 1px #4a515a; }
+.g-top button { min-height: 40px; padding: 8px 14px; font-size: 15px; }
+.g-stage { position: relative; flex: 1 1 52%; min-height: 0; overflow: hidden; margin: 0 14px; border-radius: 16px; background: #15181c; perspective: 700px; }
+.g-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.g-stage { container-type: size; }
+.g-scene { overflow: visible; }
+/* Our letters lean 22 degrees; gate.html stands the 30 back up, so it sits in the middle of the board and still reads right when the board turns. */
+.g-board-words { font: 900 72px 'Moto Tools', Kanit, sans-serif; fill: var(--ink); }
+/* The starter's arm, off the side until it's needed. Its picture sits against that side, so the arm is never longer than an arm. */
+.g-starter { position: absolute; right: 0; bottom: 0; width: 100cqmin; height: 100cqmin; overflow: visible; }
+.g-holder { transform: translateX(330px); transition: transform .5s cubic-bezier(.2,.7,.3,1); }
+/* It turns about the board's own middle (200, 72 in the picture), so it stays put while it turns. */
+.g-plate { transform-box: view-box; transform-origin: 200px 72px; }
+.g-stage[data-phase="board"] .g-holder, .g-stage[data-phase="side"] .g-holder { transform: none; }
+/* Turned in the rider's view, like a steering wheel: it never shows its edge. */
+.g-stage:is([data-phase="side"], [data-phase="point"]) .g-plate { transform: rotate(90deg); }
+.g-stage[data-phase="side"] .g-plate { transition: transform .34s cubic-bezier(.45,.05,.3,1.15); }
+/* Then they run off with it. */
+.g-stage[data-phase="point"] .g-holder { transform: translateX(330px); transition: transform .75s cubic-bezier(.35,0,.8,.7); }
+.g-stage[data-phase="point"] .g-bob { animation: g-run .26s ease-in-out infinite alternate; }
+@keyframes g-run { from { transform: translateY(0) rotate(0); } to { transform: translateY(-9px) rotate(3deg); } }
+.g-bob { transform-box: fill-box; transform-origin: 50% 100%; }
+.g-stage:is([data-phase="wait"], [data-phase="drop"]) .g-holder { transition: none; }
+/* The gate stands on its hinge line and folds back toward the rider (gate-view.js turns it): flat, it lies on the concrete. */
+.g-view { position: absolute; inset: 0; perspective: 115cqmin; perspective-origin: 50% 25%; }
+.g-gate, .g-base { position: absolute; left: 50%; width: 514.4cqmin; margin-left: -257.2cqmin; }
+.g-gate { bottom: 26cqmin; transform-origin: 50% 100%; will-change: transform; }
+.g-base { bottom: 19.600cqmin; }
+.g-gate svg, .g-base svg { display: block; width: 100%; height: auto; }
+.g-dust { position: absolute; left: 0; right: 0; bottom: 10cqmin; height: 22cqmin; pointer-events: none; }
+.g-dust i { position: absolute; bottom: 0; width: 34%; height: 70%; border-radius: 50%; background: radial-gradient(closest-side, #c9a67c88, #c9a67c00); opacity: 0; }
+.g-dust i:nth-child(1) { left: -6%; } .g-dust i:nth-child(2) { left: 14%; } .g-dust i:nth-child(3) { left: 33%; } .g-dust i:nth-child(4) { left: 52%; } .g-dust i:nth-child(5) { left: 72%; }
+.g-dust.on i { animation: g-puff .9s ease-out both; } .g-dust.on i:nth-child(even) { animation-delay: .04s; }
+@keyframes g-puff { 0% { opacity: 0; transform: translateY(20%) scale(.5); } 18% { opacity: .85; } 100% { opacity: 0; transform: translateY(-45%) scale(1.5); } }
+.g-read { flex: none; padding: 10px 16px 6px; text-align: center; }
+.g-say { margin: 0; min-height: 34px; font: 900 italic 28px/1.15 'Moto Tools', Kanit, sans-serif; text-transform: uppercase; }
+.g-say.early { color: var(--red); } .g-say.hit { color: var(--orange); } .g-say.good { color: var(--bone); } .g-say.wait { color: var(--mute); }
+.g-strip { list-style: none; display: flex; justify-content: center; gap: 6px; margin: 8px 0 4px; padding: 0; min-height: 30px; }
+.g-strip li { min-width: 52px; padding: 5px 6px; border-radius: 8px; background: var(--raised); font: 700 14px/1.2 Barlow, sans-serif; box-shadow: inset 0 0 0 1px var(--line); }
+.g-strip li.early { color: var(--red); } .g-strip li.hit { color: var(--orange); } .g-strip li.next { color: var(--mute); }
+.g-numbers { margin: 4px 0 0; color: var(--mute); font-size: 15px; }
+.g-numbers b { color: var(--bone); }
+.g-pad { flex: 0 0 34%; min-height: 160px; margin: 8px 14px 14px; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  background: var(--raised); box-shadow: inset 0 0 0 2px #4a515a; touch-action: none; cursor: pointer; transition: background .08s, box-shadow .08s; }
+.g-pad span { font: 900 italic 34px/1 'Moto Tools', Kanit, sans-serif; text-transform: uppercase; }
+.g-pad small { color: var(--mute); font-size: 15px; }
+.g-pad.down { background: #26190f; box-shadow: inset 0 0 0 3px var(--orange); }
+.g-sheet { width: min(440px, calc(100vw - 28px)); border: 1px solid var(--line); border-radius: 18px; background: #121417; color: var(--bone); padding: 18px; max-height: 86dvh; }
+.g-sheet::backdrop { background: #000a; }
+.g-sheet h2 { margin: 0 0 10px; font: 900 italic 26px/1 'Moto Tools', Kanit, sans-serif; text-transform: uppercase; }
+.g-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; max-height: 46dvh; overflow: auto; }
+.g-list li { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 44px; border-top: 1px solid #23272d; padding: 6px 0; }
+.g-list li:first-child { border-top: 0; }
+.g-list small { display: block; color: var(--mute); font-size: 13px; }
+.g-list .early { color: var(--red); } .g-list .hit { color: var(--orange); }
+.g-list button { min-height: 36px; padding: 6px 12px; font-size: 14px; }
+.g-small { color: var(--mute); font-size: 14px; margin: 10px 0 0; }
+.g-acts { display: flex; gap: 10px; margin-top: 14px; } .g-acts button { flex: 1; }
+/* iPad and phones on their side: the gate beside the pad, so neither gets small. */
+@media (orientation: landscape) and (max-height: 600px) {
+  body { display: grid; grid-template-columns: 1.3fr 1fr; grid-template-rows: auto 1fr auto; }
+  .g-top { grid-column: 1 / 3; } .g-stage { grid-row: 2 / 4; margin-bottom: 14px; } .g-read { grid-column: 2; } .g-pad { grid-column: 2; grid-row: 3; min-height: 0; height: 52dvh; margin-top: 0; }
+}
+/* Holiday copy for mototoolsmx.com/gate (Dec 18): the gift line, how it works, the end of a round, and our name on the gate. */
+.g-back { font-size: 38px; }
+.g-gift { flex: none; margin: -2px 14px 8px; color: var(--mute); font-size: 14px; text-align: center; }
+.g-gift a { color: var(--bone); text-decoration: none; } .g-gift a b { color: var(--orange); }
+.g-link { all: unset; color: var(--orange); text-decoration: underline; cursor: pointer; font-size: 14px; }
+.g-steps { margin: 0; padding-left: 22px; display: grid; gap: 8px; font-size: 17px; line-height: 1.35; }
+.g-wide { width: 100%; margin-top: 10px; }
+.g-promo { margin-top: 14px; padding-top: 14px; border-top: 1px solid #23272d; text-align: center; }
+.g-promo p { margin: 0 0 10px; color: var(--mute); font-size: 15px; }
+.g-buy { display: block; padding: 13px 18px; border-radius: 12px; background: var(--orange); color: var(--ink); text-decoration: none; text-align: center; font: 900 italic 20px/1 'Moto Tools', Kanit, sans-serif; text-transform: uppercase; }
+.g-sign-words { font: 900 italic 19px 'Moto Tools', Kanit, sans-serif; fill: #0b0c0e; letter-spacing: .5px; }
+.g-rail-words { font: 900 italic 9px 'Moto Tools', Kanit, sans-serif; fill: #f9f7f1; opacity: .9; letter-spacing: 1px; }
+.g-banner-words { font-family: 'Moto Tools', Kanit, sans-serif; font-weight: 900; font-style: italic; }
+.g-buy[hidden], .g-wide[hidden] { display: none; }
+/* One line for every message so the gate never jumps, and the times wrap instead of running off the sides past five. */
+.g-say { white-space: nowrap; overflow: hidden; text-overflow: clip; font-size: clamp(20px, 7vw, 28px); }
+.g-strip { flex-wrap: wrap; row-gap: 6px; }
+.g-strip li { min-width: 48px; }
+.g-flag-words { font-family: 'Moto Tools', Kanit, sans-serif; font-weight: 900; font-style: italic; }
+/* Anything marked hidden stays hidden, whatever else styles it. */
+[hidden] { display: none !important; }
+/* A phone on its side: the times and the best stay on screen. */
+@media (orientation: landscape) and (max-height: 600px) {
+  .g-gift { grid-column: 1 / 3; margin-bottom: 4px; }
+  .g-read { padding: 4px 10px 0; } .g-say { min-height: 26px; font-size: 22px; } .g-strip { margin: 4px 0 2px; } .g-strip li { min-width: 40px; padding: 3px 4px; font-size: 13px; }
+  .g-numbers { font-size: 13px; } .g-pad { height: auto; min-height: 90px; flex: 1; } .g-pad span { font-size: 26px; }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  body { grid-template-rows: auto auto auto 1fr; }
+  .g-top { grid-row: 1; } .g-gift { grid-row: 2; } .g-stage { grid-row: 3 / 5; } .g-read { grid-column: 2; grid-row: 3; } .g-pad { grid-column: 2; grid-row: 4; }
+}
+/* Flat dust, no soft glow (Dec 18). */
+.g-dust i { background: #9c7c5c66; }
+/* Zoomed in a bit (Kam, Dec 18): the gates and rail 1.25 times bigger around the same point on the horizon as the picture
+   behind them (62.67cqmin up from the bottom), so they still sit on the concrete. The other riders' gates stay. */
+.g-gate, .g-base { width: 643cqmin; margin-left: -321.5cqmin; }
+.g-gate { bottom: 16.83cqmin; }
+.g-base { bottom: 8.83cqmin; }
+.g-view { perspective: 143.75cqmin; }
+.g-dust { bottom: -3.17cqmin; height: 27.5cqmin; }
