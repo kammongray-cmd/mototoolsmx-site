@@ -75,6 +75,9 @@ button.g-plain { background: var(--raised); color: var(--bone); box-shadow: inse
 .g-back { font-size: 38px; }
 .g-gift { flex: none; margin: -2px 14px 8px; color: var(--mute); font-size: 14px; text-align: center; }
 .g-gift a { color: var(--bone); text-decoration: none; } .g-gift a b { color: var(--orange); }
+/* "Merry Christmas from Moto Tools" (Kam, Dec 19) is too long for one line on a phone: two clean lines there, no dot left hanging. */
+.g-rest { white-space: nowrap; }
+@media (max-width: 440px) { .g-sep { display: none; } .g-rest { display: block; } }
 .g-link { all: unset; color: var(--orange); text-decoration: underline; cursor: pointer; font-size: 14px; }
 .g-steps { margin: 0; padding-left: 22px; display: grid; gap: 8px; font-size: 17px; line-height: 1.35; }
 .g-wide { width: 100%; margin-top: 10px; }
