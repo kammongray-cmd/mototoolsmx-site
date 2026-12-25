@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noindex,nofollow,noarchive"><link rel="author" href="credits.txt"><link rel="license" href="https://godotengine.org/license/">
+<meta charset="utf-8">
+<meta name="mm-build" content="c6ab6b8f44e6d4dfdb21">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Update · GATE DROP</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; min-height:100vh; min-height:100dvh; display:grid; place-items:center;
+  background:linear-gradient(155deg,#253342,#09121e 65%); color:#f9fafb; font:17px system-ui }
+main { width:min(88%,24rem); margin:24px auto; border-top:5px solid #ff8136 }
+h1 { margin:16px 0 0; font:italic 900 2rem system-ui; text-transform:uppercase; letter-spacing:-.04em }
+p { line-height:1.45; color:#dbdfeb }
+button, a { display:inline-block; padding:14px 17px; font:700 16px system-ui; border:0; border-radius:10px }
+button { background:#ff8136; color:#09121e }
+a { color:white }
+</style>
+</head>
+<body>
+<main>
+  <h1>GATE DROP</h1>
+  <p id="status" role="status">Checking for updates…</p>
+  <div id="actions" hidden><button id="retry">Try again</button><a href="./">Back to game</a></div>
+</main>
+<script>
+const statusLine = document.querySelector('#status');
+const actions = document.querySelector('#actions');
+document.querySelector('#retry').onclick = () => location.reload();
+const expected = document.querySelector('meta[name="mm-build"]').content;
+
+function ask(worker, message) {
+  return new Promise((resolve, reject) => {
+    const channel = new MessageChannel();
+    const timer = setTimeout(() => {
+      channel.port1.close();
+      reject(new Error('No worker response'));
+    }, 5000);
+    channel.port1.onmessage = event => {
+      clearTimeout(timer);
+      channel.port1.close();
+      resolve(event.data);
+    };
+    worker.postMessage(message, [channel.port2]);
+  });
+}
+
+async function update() {
+  // With no existing offline copy, let the game handle its usual first load.
+  if (!window.isSecureContext || !('serviceWorker' in navigator)) return;
+  const sw = navigator.serviceWorker;
+  const reg = await sw.getRegistration('./');
+  if (!reg) return;
+  const script = new URL('./mm_sw.js', location.href).href;
+  if (reg.scope !== new URL('./', location.href).href ||
+      [reg.active, reg.installing, reg.waiting].some(w => w && w.scriptURL !== script)) {
+    throw new Error('Unexpected registration');
+  }
+  await reg.update();
+  statusLine.textContent = 'Getting the latest game…';
+  let requested;
+  for (;;) {
+    if (actions.hidden === false) throw new Error('Timed out');
+    const candidate = reg.waiting;
+    if (candidate && candidate.state === 'installed' && candidate !== requested) {
+      if (await ask(candidate, 'mm-version') !== expected) throw new Error('Stale update');
+      if (candidate === reg.waiting && candidate.state === 'installed') {
+        requested = candidate;
+        if (await ask(candidate, 'mm-activate') !== true) {
+          return 'Close other game tabs, then try again.';
+        }
+      }
+    }
+    const active = reg.active;
+    if (!reg.installing && !reg.waiting && active?.state === 'activated') {
+      if (await ask(active, 'mm-version') !== expected) throw new Error('Stale game');
+      if (!sw.controller || sw.controller === active) return;
+    }
+    await new Promise(resolve => setTimeout(resolve, 150));
+  }
+}
+
+function failed(message) {
+  statusLine.textContent = message || 'Couldn’t update. Check your Wi-Fi and try again.';
+  actions.hidden = false;
+}
+const timeout = setTimeout(() => failed(), 90000);
+update().then(message => {
+  if (!actions.hidden) return;
+  if (message) return failed(message);
+  location.replace('./');
+}).catch(() => failed()).finally(() => clearTimeout(timeout));
+</script>
+</body>
+</html>
