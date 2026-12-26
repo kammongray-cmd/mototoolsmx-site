@@ -1,0 +1,21 @@
+GATE DROP | RED DIRT
+Built with Godot Engine https://godotengine.org/license/
+
+# Open-License Engine Audio Credits
+
+All real dirt-bike audio samples in `assets/audio/engine/` are trimmed, phase-aligned,
+and pitch-matched from verified open-license Freesound recordings (CC0 1.0 Public Domain
+or CC-BY 4.0 Attribution only).
+
+| Freesound ID | Title | Creator | License | Source URL |
+|---|---|---|---|---|
+| 148855 | motorbike crm 250cc kick start rev engine.wav | martian | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://freesound.org/people/martian/sounds/148855/ |
+| 192396 | KTM65cc-turn3 | madmini | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://freesound.org/people/madmini/sounds/192396/ |
+| 192399 | YZ450F-Jumping.mp3 | madmini | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://freesound.org/people/madmini/sounds/192399/ |
+| 450034 | motorcycle dirt bike motocross start idle, rev, stop, kick start, false start, drive off pull away pull up stop.wav | kyles | [CC0 1.0 Universal (Public Domain)](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/kyles/sounds/450034/ |
+| 675214 | S22-11 2-Stroke dirt bike; small motorcycle.wav | craigsmith | [CC0 1.0 Universal (Public Domain)](https://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/people/craigsmith/sounds/675214/ |
+
+The 65 also mixes in a two-stroke sound synthesized for this game.
+We trimmed, looped and pitch-matched the recordings above. No endorsement by their creators is implied.
+
+Fonts: Barlow Condensed Bold and Kanit Black Italic, SIL Open Font License 1.1. Full text: OFL-BarlowCondensed.txt and OFL-Kanit.txt beside this file.
