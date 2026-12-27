@@ -4,7 +4,7 @@
 let ctx,node,dry,wet,gate,active=false,paused=false,last=null;
 function update(){const use=active&&node&&last;if(!dry)return;dry.gain.setTargetAtTime(use?0:1,ctx.currentTime,.012);wet.gain.setTargetAtTime(use?1:0,ctx.currentTime,.012)}
 return {attach(context,stock,bus){ctx=context;gate=bus;node=null;dry=ctx.createGain();wet=ctx.createGain();wet.gain.value=0;stock.connect(dry);dry.connect(bus);wet.connect(bus);if(!ctx.audioWorklet)return;
-ctx.audioWorklet.addModule("pipe.js").then(()=>{if(ctx!==context)return;const n=new AudioWorkletNode(ctx,"pipe65",{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],processorOptions:{capture:false}});n.onprocessorerror=()=>{if(n===node){node=null;update()}};stock.connect(n);n.connect(wet);node=n;if(active&&last)n.port.postMessage(last);update()}).catch(()=>{if(ctx===context){node=null;update()}})},
+ctx.audioWorklet.addModule("pipe.js?v=7a8d460ee3067d81").then(()=>{if(ctx!==context)return;const n=new AudioWorkletNode(ctx,"pipe65",{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],processorOptions:{capture:false}});n.onprocessorerror=()=>{if(n===node){node=null;update()}};stock.connect(n);n.connect(wet);node=n;if(active&&last)n.port.postMessage(last);update()}).catch(()=>{if(ctx===context){node=null;update()}})},
 pause(p){paused=p},select(id){active=String(id)==="65";last=null;node?.port.postMessage("stop");update()},
 mix(rpm,thr,load,g1,g2,g3,g4,g5,g6){if(!active)return;const on=Math.hypot(g1,g2,g4,g5),off=Math.hypot(g3,g6),level=Math.hypot(on,(thr>.8 ? .46:1)*off);if(!Number.isFinite(level+rpm+thr+load))return;const first=!last;last=[rpm,thr,load,level];node?.port.postMessage(last);if(first)update()},
 get state(){return {active,paused,ready:!!node,context:ctx?.state,dry:dry?.gain.value,pipe:wet?.gain.value,gate:gate?.gain.value,rpm:last?.[0],load:last?.[2]}}}})();</script>
@@ -157,7 +157,7 @@ window.__mmSetTheme = () => { window.MM_THEME = "default"; };
   var soundOn = true, paused = false, rideGate = null;
   var routeAudio, routeStream, usingMedia = false, tests = 0;
   var touchDevice = navigator.maxTouchPoints > 0 || /iPad|iPhone|iPod/.test(navigator.userAgent);
-  var riding = false;
+  var riding = false, launched = false;
   // Godot creates a separate mixer for effects after this head script. Capture
   // that public context once, then restore the constructor. The engine uses Ctx.
   var effects = null;
@@ -189,13 +189,24 @@ window.__mmSetTheme = () => { window.MM_THEME = "default"; };
 
   // Muting the motor here preserves loop phase and the trusted gesture
   // that unlocked Safari. Settings can still play a test chime while paused.
-  window.testMotor=()=>{if(ctx&&rideGate)rideGate.gain.setTargetAtTime(paused||window.audioTest===2?0:1,ctx.currentTime,0.012)};
+  function stageMotor() {
+    launched = false;
+    if (!rideGate) return;
+    rideGate.gain.cancelScheduledValues(ctx.currentTime);
+    rideGate.gain.setValueAtTime(0, ctx.currentTime);
+  }
+  function motorOutput(tc) {
+    if (!rideGate) return;
+    var audible = riding && launched && !paused && window.audioTest !== 2;
+    rideGate.gain.setTargetAtTime(audible ? 1 : 0, ctx.currentTime, tc);
+  }
+  window.testMotor = function () { motorOutput(0.012); };
   function setOutput(enabled, isPaused) {
     soundOn = enabled;
     paused = isPaused; window.pipeDrive.pause(paused);
     if (!ctx || !master || !rideGate) return;
     master.gain.setTargetAtTime(soundOn ? 0.95 : 0, ctx.currentTime, 0.008);
-    rideGate.gain.setTargetAtTime(paused || window.audioTest===2 ? 0 : 1, ctx.currentTime, 0.008);
+    motorOutput(0.008);
     if (soundOn && !paused) unlock();
   }
 
@@ -369,7 +380,7 @@ window.__mmSetTheme = () => { window.MM_THEME = "default"; };
       master = ctx.createGain();
       master.gain.value = soundOn ? 0.95 : 0;
       rideGate = ctx.createGain();
-      rideGate.gain.value = paused ? 0 : 1;
+      rideGate.gain.value = 0;
 
       hp.connect(ls);
       ls.connect(p1);
@@ -541,6 +552,7 @@ window.__mmSetTheme = () => { window.MM_THEME = "default"; };
       lastArr = null;
       lastThr = 0.0;
       lastLoad = 0.0;
+      stageMotor();
       riding = true;
       if (soundStatus) soundStatus.hidden = true;
       window.dispatchEvent(new Event("mm-ride-change"));
@@ -550,8 +562,13 @@ window.__mmSetTheme = () => { window.MM_THEME = "default"; };
       unlock();
       return true;
     },
+    launch: function () {
+      if (!riding || launched) return;
+      launched = true;
+      motorOutput(0.045);
+    },
     mix: function (first, rpm, thr, load, a, b, c, d, e, f) {
-      if (!riding || !decoded) return;
+      if (!riding || !launched || !decoded) return;
       // Three layers per band. Retain the original 0.001 automation precision.
       for (var band = 0; band < decoded.rpm.length; band++) {
         var rate = Math.round(Math.max(0.3, Math.min(3.5, rpm / decoded.rpm[band])) * 1000) / 1000;
@@ -567,7 +584,7 @@ window.__mmSetTheme = () => { window.MM_THEME = "default"; };
       if (ctx && ctx.state === 'running') applyUpdates(lastArr, lastThr, lastLoad);
     },
     pop: function (idx, gainVal, rate) {
-      if (!ctx || ctx.state !== 'running' || idx < 0 || idx >= popBufs.length) return;
+      if (!launched || !ctx || ctx.state !== 'running' || idx < 0 || idx >= popBufs.length) return;
       var buf = popBufs[idx];
       if (!buf) return;
       var src = ctx.createBufferSource();
@@ -585,6 +602,7 @@ window.__mmSetTheme = () => { window.MM_THEME = "default"; };
       src.start(0);
     },
     stop: function () {
+      stageMotor();
       riding = false; window.pipeDrive.select("");
       window.dispatchEvent(new Event("mm-ride-change"));
       lastArr = null;
@@ -629,9 +647,9 @@ window.__mmSetTheme = () => { window.MM_THEME = "default"; };
 			<div id="status-notice"></div>
 		</div>
 
-		<script src="index.js" onerror="document.querySelector('#status-notice').innerHTML='Game engine unavailable. &lt;button onclick=&quot;location.reload()&quot;&gt;Retry&lt;/button&gt;';document.querySelector('#status-notice').style.display='block'"></script>
+		<script src="index.js?v=631b7655b631bd81" onerror="document.querySelector('#status-notice').innerHTML='Game engine unavailable. &lt;button onclick=&quot;location.reload()&quot;&gt;Retry&lt;/button&gt;';document.querySelector('#status-notice').style.display='block'"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":45186688,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":45187488,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 if (new URLSearchParams(location.search).get('pedals')==='1' && !navigator.maxTouchPoints) GODOT_CONFIG.args=['--','--touch-ui','--pedal-mouse'];
 const engine = new Engine(GODOT_CONFIG);
