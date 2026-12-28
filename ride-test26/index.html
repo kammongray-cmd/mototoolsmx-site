@@ -657,9 +657,9 @@ window.__mmSetTheme = () => { window.MM_THEME = "default"; };
 			<div id="status-notice"></div>
 		</div>
 
-		<script src="index.js?v=146c8012c6f4d955" onerror="document.querySelector('#status-notice').innerHTML='Game engine unavailable. &lt;button onclick=&quot;location.reload()&quot;&gt;Retry&lt;/button&gt;';document.querySelector('#status-notice').style.display='block'"></script>
+		<script src="index.js?v=38b25ec164f027dc" onerror="document.querySelector('#status-notice').innerHTML='Game engine unavailable. &lt;button onclick=&quot;location.reload()&quot;&gt;Retry&lt;/button&gt;';document.querySelector('#status-notice').style.display='block'"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":45189344,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":45189936,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 if (new URLSearchParams(location.search).get('pedals')==='1' && !navigator.maxTouchPoints) GODOT_CONFIG.args=['--','--touch-ui','--pedal-mouse'];
 const engine = new Engine(GODOT_CONFIG);
@@ -778,6 +778,86 @@ const hideLabTag=()=>{document.getElementById('h111').hidden=!!window.__mmEngine
 window.addEventListener('mm-ride-change',hideLabTag);
 new MutationObserver(hideLabTag).observe(document.getElementById('mm-sound'),{attributes:true,attributeFilter:['hidden']});
 document.title='GATE DROP | MOTO TOOLS  /  PLAYTEST';
-</script></body>
+</script><!-- Gate Drop browser view -->
+<style>
+#mt-view,#mt-view-help button{appearance:none;touch-action:manipulation;border:0;border-radius:6px;cursor:pointer;text-transform:uppercase;font:800 16px/1 BarlowCondensed,system-ui;letter-spacing:.025em}
+#mt-view{position:fixed;z-index:21;right:calc(10px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));height:44px;padding:0 12px;color:#f5f3ee;background:#17191cdb;border:1px solid #ffffff42}
+#mt-view:not([hidden]){display:flex;align-items:center;gap:8px}
+#mt-view svg{width:17px;height:17px;color:#ff8845}
+#mt-view-help{box-sizing:border-box;width:min(370px,92vw);max-height:90vh;max-height:90dvh;overflow:auto;padding:20px 22px;margin:auto;color:#f5f3ee;background:#17191c;border:1px solid #4c4d51;border-radius:12px;font:16px/1.35 system-ui,sans-serif;text-align:left}
+#mt-view-help::backdrop{background:#060709d9}
+#mt-view-help h2{margin:0;font:900 23px/1.15 "MotoTools-Heavy",system-ui;word-spacing:.12em;text-transform:uppercase}
+#mt-view-help ol{margin:16px 0 18px;padding-left:24px}
+#mt-view-help li{padding-left:3px;color:#d5d7db}
+#mt-view-help li+li{margin-top:10px}
+#mt-view-help li::marker{color:#ff8845;font-weight:bold}
+#mt-view-help strong{color:#fff}
+#mt-view-help button{background:#f26b1d;color:#17191c;width:100%;min-height:46px;font-size:19px}
+@media(max-height:420px){#mt-view-help{padding:14px 20px;width:min(490px,90vw)}#mt-view-help ol{margin:12px 0}#mt-view-help li+li{margin-top:6px}}
+</style>
+<button id="mt-view" type="button" hidden>
+<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6"/></svg>
+<span>Full screen</span></button>
+<dialog id="mt-view-help" aria-labelledby="mt-view-heading">
+<h2 id="mt-view-heading">Play from Home Screen</h2>
+<ol>
+<li>In Safari, tap <strong>Share</strong>. If it’s hidden, tap <strong>More (…)</strong> first.</li>
+<li>Select <strong>Add to Home Screen</strong>. Turn on <strong>Open as Web App</strong> if shown, then tap <strong>Add</strong>.</li>
+<li>Use the new <strong>Gate Drop</strong> icon each time. MT Viral will reopen Safari.</li>
+</ol>
+<button type="button" autofocus>Got it</button>
+</dialog>
+<script>
+(()=>{
+ const button=document.getElementById('mt-view'),help=document.getElementById('mt-view-help');
+ const badge=document.getElementById('h111'),root=document.documentElement;
+ const ua=navigator.userAgent,ios=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+ const embedded=window!==window.top||window.webkit?.messageHandlers?.motoTools||
+   window.webkit?.messageHandlers?.motoPost||(ios&&!/Safari\//.test(ua));
+ if(embedded||navigator.standalone||matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches||
+    !(navigator.maxTouchPoints||matchMedia('(pointer: coarse)').matches))return;
+ const enter=document.fullscreenEnabled?root.requestFullscreen:
+    document.webkitFullscreenEnabled?root.webkitRequestFullscreen:null;
+ const exit=document.exitFullscreen||document.webkitExitFullscreen;
+ const full=()=>document.fullscreenElement||document.webkitFullscreenElement;
+ const refresh=()=>{
+   button.hidden=badge.hidden||!!document.getElementById('status')||
+     !!document.querySelector('#buddy-dialog:not([hidden])')||(!ios&&!(enter&&exit));
+   button.querySelector('span').textContent=full()?'Exit full screen':'Full screen';
+   if(button.hidden&&help.open)help.close();
+ };
+ function instructions(){
+   if(!help.open&&!button.hidden){
+     if(!ios){
+       help.querySelector('h2').textContent='Full screen unavailable';
+       help.querySelector('ol').textContent='Your browser blocked full screen. You can keep playing in this tab.';
+     }
+     help.showModal();
+   }
+ }
+ button.addEventListener('click',async()=>{
+   try{
+     if(full())await exit.call(document);
+     else if(enter&&exit)await enter.call(root);
+     else instructions();
+   }catch(e){instructions()}
+ });
+ help.querySelector('button').addEventListener('click',()=>help.close());
+ help.addEventListener('click',e=>{if(e.target===help)help.close()});
+ help.addEventListener('keydown',event=>event.stopPropagation());
+ document.addEventListener('fullscreenchange',refresh);
+ document.addEventListener('webkitfullscreenchange',refresh);
+ document.addEventListener('fullscreenerror',instructions);
+ document.addEventListener('webkitfullscreenerror',instructions);
+ const observer=new MutationObserver(refresh);
+ observer.observe(badge,{attributes:true,attributeFilter:['hidden']});
+ observer.observe(document.body,{childList:true});
+ const buddy=document.getElementById('buddy-dialog');
+ if(buddy)observer.observe(buddy,{attributes:true,attributeFilter:['hidden']});
+ refresh();
+})();
+</script>
+<!-- End Gate Drop browser view -->
+</body>
 </html>
 
